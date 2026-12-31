@@ -38,13 +38,13 @@ Playwright needs its matching Chromium installation (`npx playwright install chr
 - Email checks target labeled contact fields and the first 300 characters of a résumé, not every referee or recipient address. This is intentionally limited coverage, not proof all email fields are correct.
 - Organization presence is checked only in files marked as cover letters.
 - DOCX is a reflowable document and is shown as a single text section, not physical page numbers.
-- Scans, image-only pages, encrypted or unreadable files require manual review. No OCR is included.
+- Scanned PDF pages can be read with local English or English + Hindi OCR. OCR text must be reviewed before use. Encrypted or unreadable PDFs and pages where recognition finds no text remain unchecked.
 - A finding means something deserves review, not that the document is false. Signatures, grades, authenticity, eligibility, live links and application acceptance are not verified.
 - An acknowledged finding remains in exported reports. A pack with unreadable content remains explicitly incomplete.
 
 ## Privacy
 
-Document bytes, extracted text and expectations are processed in the browser and kept only in tab memory. There is no backend, analytics, cloud AI or upload endpoint. Fonts and PDF workers are served with the application. Samples are fetched from the same origin only when selected. Refresh, close the tab or start a new review to clear the workspace. Downloads and browser extensions remain outside the app's control.
+Original files, extracted text and expectations are processed in the browser and kept only in tab memory. There is no backend, analytics, cloud AI or upload endpoint. Fonts and PDF workers are served with the application. Samples are fetched from the same origin only when selected. Refresh, close the tab or start a new review to clear the workspace. Downloads and browser extensions remain outside the app's control.
 
 ## Architecture
 
@@ -77,3 +77,12 @@ If a local reader fails to load, keep `npm run dev -- --port 5173` running and r
 Paste the actual application brief into the checklist panel. Supported explicit wording suggests required document types and maximum word, PDF page and MB/KB size limits. Review the compact suggestions and click **Apply checklist** once. Expand **Edit or view source** only when a rule needs changes; edits require applying the checklist again. Manual items use **Mark complete** and **Undo completion** buttons. Unrecognized lines remain manual items. A passed manual item is your confirmation, not an automated verification. Physical page limits are checked only for PDFs; unreadable text remains unchecked. Rules reevaluate when files change and can be exported with their original instructions and status.
 
 `npm run evaluate` runs 20 hand-authored synthetic regression cases and writes `docs/EVALUATION.md`. This is a reproducible baseline, not measured student impact or independent accuracy validation. The GitHub workflow runs unit tests, evaluation, production build and browser/accessibility tests on pushes and pull requests.
+
+
+## On-device OCR
+
+Choose **Read scanned text** under a PDF. Select up to 10 pages per run (for example `1,3-5`) and choose English or English + Hindi. Sparse/textless pages are suggested by default; you can change the page selection. OCR renders PDF pages to bounded images and recognizes them with a local Tesseract worker. Progress and cancellation are available.
+
+Compare each image with its editable extraction, then click **Use reviewed text**. Until then, all existing checks continue to use the original extraction. Applying OCR replaces only the selected text pages, preserves native text on other pages, invalidates old reports and manual completions, and records OCR provenance. It does not rewrite the PDF. Empty recognition stays unchecked. Engine confidence only triggers a review warning; it is not a verified accuracy score. Printed scans work best; handwriting, poor images and complex layouts can fail.
+
+The worker, WebAssembly cores and traineddata are served from this app. `npm run prepare:ocr` copies installed runtime assets into ignored `public/ocr/`; dev/build run it automatically. No document is uploaded and no third-party OCR endpoint is contacted. Language data is not saved by Tesseract in IndexedDB; ordinary browser caching of engine assets is possible. Original files and page previews remain in tab memory. English/Hindi packs come from the `@tesseract.js-data` packages and notices are bundled in `public/licenses`.
