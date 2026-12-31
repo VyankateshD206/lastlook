@@ -314,11 +314,15 @@ h1 {
   letter-spacing: -1.4px;
   line-height: 1.25;
 }
-.page-heading p:last-child {
+.page-heading p {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.8;
   margin-top: 10px;
+}
+.page-heading .heading-privacy {
+  font-size: 12px;
+  margin-top: 8px;
 }
 .button {
   display: inline-flex;
@@ -1218,7 +1222,7 @@ select {
   .page-heading .button {
     margin-top: 16px;
   }
-  .page-heading p:last-child {
+  .page-heading p:not(.heading-privacy) {
     font-size: 13px;
   }
   .intro-strip {

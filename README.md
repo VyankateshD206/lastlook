@@ -1,6 +1,6 @@
 # LastLook
 
-**Catch the company you forgot to change.** Before sending Google a letter written for Microsoft, drop your documents into LastLook and check the evidence. LastLook is a browser-local pre-flight review for student applications and assignments.
+**Catch mistakes before you hit send.** Drop your application files to spot wrong company names, mismatched details and leftover placeholders. Checked privately on your device. LastLook is a browser-local pre-flight review for student applications and assignments.
 
 [Use LastLook](https://lastlook-document-review.scentedcastle1024.chatgpt.site/)
 

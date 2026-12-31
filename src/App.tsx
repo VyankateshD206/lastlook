@@ -403,10 +403,13 @@ export default function App() {
         <main id="workspace">
           <div className="page-heading">
             <div>
-              <h1>Catch the company you forgot to change.</h1>
+              <h1>Catch mistakes before you hit send.</h1>
               <p>
-                Drop your résumé and cover letter, add the target company, and
-                check before you send.
+                Drop your application files to spot wrong company names,
+                mismatched details and leftover placeholders.
+              </p>
+              <p className="heading-privacy">
+                Checked privately on your device.
               </p>
             </div>
             <button
