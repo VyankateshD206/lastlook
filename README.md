@@ -9,15 +9,15 @@
 1. Drop PDF, DOCX or TXT files. LastLook detects likely document types from contents, with filenames as a fallback. Check the editable type selectors.
 2. Enter the target organization. A single unambiguous résumé header can suggest your name and email; review or edit them. Conflicting résumé details remain blank, and your edits take priority.
 3. Click **Review my documents**. Open a warning to inspect the source text or original PDF. Correct the original, replace the file, and review again.
-4. Use **Advanced** for student presets, required attachments, file-size limits and an editable application checklist. These are optional starting points, not program requirements or eligibility checks.
+4. Use **Advanced** for student presets, required attachments, file-size limits and an editable application checklist. “Do not include” creates an excluded-attachment check; optional or uncertain instructions stay manual. Separate document limits remain scoped, and suffix wording such as “250 words or fewer” is supported. These are optional starting points, not program requirements or eligibility checks.
 5. Export a text/JSON report or a ZIP containing renamed document copies and a checklist. Acknowledging a finding keeps it in the report; input changes clear stale results.
 
 **Try an example** loads actual synthetic PDFs with deliberate errors. **Load corrected example** replaces them with corrected files. Both use the same parser and rules as your files. Regenerate them with `npm run samples`.
 
 ## What it checks
 
-- **Wrong-company leakage:** recipient/application phrases, company-specific praise and explicit joining intent in cover letters, even when the intended company also appears. Warnings include the exact source excerpt. Ordinary tool mentions and past employment are not treated as recipient evidence.
-- **Cross-document consistency:** GPA/CGPA/CPI and written-out grade-point-average labels, graduation dates, applicant email and phone numbers. Compares two résumés, résumé/transcript academic fields, and résumé/cover-letter contact fields. Unlabeled contacts must be in the applicant header; ambiguous fields and incompatible grade scales are left for manual review.
+- **Wrong-company leakage:** recipient/application phrases, company-specific praise in cover letters and explicit joining/application intent across all readable document types, even when the intended company also appears. Warnings include the exact source excerpt. Ordinary tool mentions and past employment are not treated as recipient evidence.
+- **Cross-document consistency:** GPA/CGPA/CPI and written-out grade-point-average labels, graduation dates, applicant email and phone numbers. Explicit roll/student identifiers are compared across any file pair. Compares two résumés, résumé/transcript academic fields, and résumé/cover-letter contact fields. Unlabeled contacts must be in the applicant header; ambiguous fields and incompatible grade scales are left for manual review.
 - **Unfinished documents:** bracketed/angle-bracket template fields, explicit TODO markers, missing required files, exact duplicates, file-size limits, messy filenames, malformed/template URLs, dangling figure/appendix references, Word comments/revisions and embedded properties. A Todo app project is ordinary résumé content.
 - **Visual evidence:** open the original PDF page, navigate and zoom, and see approximate line highlights when an excerpt has a unique location. DOCX and TXT show extracted text.
 - **Scans:** local English or English + Hindi OCR, selected pages, progress/cancellation, and editable text reviewed alongside the original scan before use. OCR does not rewrite the PDF or invent highlight coordinates for corrected text.
@@ -26,7 +26,7 @@ Up to 10 files, 20 MB each; PDFs up to 40 pages; DOCX expansion capped at 50 MB.
 
 ## Privacy
 
-Documents, extracted text and expected details stay in tab memory. There is no processing backend, cloud AI, analytics or upload endpoint. Refresh, close the tab or choose **New review** to clear the workspace. Only the theme preference is saved in localStorage. Fonts, workers, OCR models and samples are served from the app; the browser may cache these assets. Downloads may contain personal details. Hosting access logs, browser extensions and downloaded files remain outside LastLook's control.
+Documents, extracted text and expected details stay in tab memory. There is no processing backend, cloud AI, analytics or upload endpoint. Refresh, close the tab or choose **New review** to clear the workspace. Only the theme preference is saved in localStorage. Fonts, workers, OCR models and samples are served from the app; a service worker precaches these application assets for offline use. User documents, extracted text and reports are never placed in this cache. Downloads may contain personal details. Hosting access logs, browser extensions and downloaded files remain outside LastLook's control.
 
 ## Run locally
 
@@ -81,3 +81,9 @@ Parsing, review and ZIP jobs run off the main thread. PDF viewing/rasterization 
 AI coding assistance was used for planning, implementation, documentation and testing. Document review uses deterministic local rules; Tesseract models recognize scanned text. Open-source packages are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), with notices distributed in the build. Run `node scripts/licenses.mjs` to regenerate notices.
 
 Theme craft follows [unslop by Damir Sokolovsky (@heydamir)](https://heydamir.design/unslop), CC BY 4.0. The interface uses Manrope, LastLook green and shared graphite/light semantic tokens. Original PDF pages and scans keep their source appearance. The local 21st checker supports UI review.
+
+## Offline use
+
+Open the production site online once and wait for **Offline ready** beside the review action before disconnecting. The app precaches its static build, parsing/PDF workers, fonts, synthetic PDFs and English/Hindi OCR models (about 40 MB). You can then reload offline, add local PDF/DOCX/TXT files, run reviews, inspect PDFs, use samples, recognize scans and export reports/ZIPs. Your files are still cleared on reload.
+
+Only build-listed same-origin GET assets are cached; no document upload, report, arbitrary URL or extracted text enters the cache. Cache versions are updated with the build; one prior asset version is retained for already-open tabs. Browsers can evict cached data, private browsing/storage restrictions can prevent setup, and a first visit without a connection cannot install the app. Setup failures are shown explicitly; reconnect and reload to retry. Development mode uses Vite and does not offer the production offline cache. The cache lifecycle follows the [service-worker model documented by MDN](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers).

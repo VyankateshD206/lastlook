@@ -1,5 +1,6 @@
 import PdfEvidence from "./components/PdfEvidence";
 import ThemeToggle from "./components/ThemeToggle";
+import OfflineStatus from "./components/OfflineStatus";
 import { applyReviewedOcr } from "./lib/ocr-policy";
 import OcrReview from "./components/OcrReview";
 import RequirementsReview, {
@@ -738,8 +739,7 @@ export default function App() {
                 {busy ? "Processing locally…" : "Review my documents"}
               </button>
               <span>
-                <LockKeyhole size={12} aria-hidden="true" /> Your documents
-                never leave this browser.
+                <LockKeyhole size={12} aria-hidden="true" /> <OfflineStatus />
               </span>
             </div>
           </fieldset>
@@ -1134,8 +1134,12 @@ export default function App() {
                   personal details.
                 </p>
                 <p>
-                  Only your light/dark theme preference is remembered in browser
-                  storage. Documents and review details remain in tab memory.
+                  Your light/dark theme preference is remembered in
+                  localStorage. A service worker caches only the app, fonts,
+                  workers, OCR models and synthetic samples for offline use.
+                  Wait for Offline ready before disconnecting. Documents and
+                  review details remain in tab memory and are never added to
+                  that cache.
                 </p>
                 <h3>Local does not mean invisible</h3>
                 <p>
@@ -1168,10 +1172,12 @@ export default function App() {
                   Compare GPA, graduation and applicant contact fields between
                   two résumés, as well as résumé/transcript and
                   résumé/cover-letter pairs. Each pair is checked once. Findings
-                  show both excerpts. Review recipient leakage, figure/appendix
-                  references, Word comments and tracked changes, embedded
-                  properties, filenames and local link hygiene in the same
-                  report.
+                  show both excerpts. Explicit labeled roll/student identifiers
+                  are compared across all file types. Joining/application intent
+                  is checked even in generic document types. Review recipient
+                  leakage, figure/appendix references, Word comments and tracked
+                  changes, embedded properties, filenames and local link hygiene
+                  in the same report.
                 </p>
                 <p>
                   Student presets are editable starting points. After review,
