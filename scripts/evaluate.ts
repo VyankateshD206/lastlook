@@ -1,0 +1,143 @@
+import { writeFileSync } from "node:fs";
+import {
+  review,
+  defaults,
+  type Doc,
+  type Expectations,
+} from "../src/lib/review.ts";
+const expected: Expectations = {
+  ...defaults,
+  name: "Alex Morgan",
+  email: "alex@example.com",
+};
+const make = (text: string, patch: Partial<Doc> = {}): Doc => ({
+  id: "a",
+  name: "resume.pdf",
+  role: "resume",
+  size: 500,
+  pages: [text],
+  hash: "a",
+  ...patch,
+});
+const clean = "Alex Morgan\nEmail: alex@example.com";
+const cases: {
+  name: string;
+  docs: Doc[];
+  expectedCodes: string[];
+  expectations?: Expectations;
+}[] = [
+  { name: "Matching contact", docs: [make(clean)], expectedCodes: [] },
+  {
+    name: "Case differences",
+    docs: [make("ALEX MORGAN\nEmail: ALEX@EXAMPLE.COM")],
+    expectedCodes: [],
+  },
+  {
+    name: "Extra whitespace",
+    docs: [make("Alex   Morgan\nEmail: alex@example.com")],
+    expectedCodes: [],
+  },
+  {
+    name: "Header referee email",
+    docs: [make(clean + "\nReference: professor@example.com")],
+    expectedCodes: [],
+  },
+  {
+    name: "Header recipient email",
+    docs: [make(clean + "\nTo: recruiter@example.com")],
+    expectedCodes: [],
+  },
+  {
+    name: "Past employer on resume",
+    docs: [make(clean + "\nExperience at Previous Company")],
+    expectedCodes: [],
+    expectations: { ...expected, organization: "New Company" },
+  },
+  {
+    name: "Matching cover letter",
+    docs: [make(clean + "\nNorthstar Labs", { role: "cover-letter" })],
+    expectedCodes: [],
+    expectations: { ...expected, required: [], organization: "Northstar Labs" },
+  },
+  {
+    name: "Exact size boundary",
+    docs: [make(clean, { size: 5 * 1024 * 1024 })],
+    expectedCodes: [],
+  },
+  {
+    name: "Wrong contact",
+    docs: [make("Alex Morgan\nEmail: riya@example.com")],
+    expectedCodes: ["email"],
+  },
+  {
+    name: "Wrong person",
+    docs: [make("Riya Patel\nEmail: riya@example.com")],
+    expectedCodes: ["email", "name"],
+  },
+  {
+    name: "Name substring",
+    docs: [make("Alex Morganfield\nEmail: alex@example.com")],
+    expectedCodes: ["name"],
+  },
+  {
+    name: "Bracket placeholder",
+    docs: [make(clean + "\nDear [Company Name]")],
+    expectedCodes: ["placeholder"],
+  },
+  {
+    name: "Template token",
+    docs: [make(clean + "\n{{recipient}}")],
+    expectedCodes: ["placeholder"],
+  },
+  {
+    name: "TODO remainder",
+    docs: [make(clean + "\nTODO")],
+    expectedCodes: ["placeholder"],
+  },
+  {
+    name: "Oversize file",
+    docs: [make(clean, { size: 6 * 1024 * 1024 })],
+    expectedCodes: ["size"],
+  },
+  {
+    name: "Duplicate file bytes",
+    docs: [make(clean), make(clean, { id: "b", name: "renamed.pdf" })],
+    expectedCodes: ["duplicate"],
+  },
+  {
+    name: "Unreadable file",
+    docs: [make("", { error: "Unreadable file" })],
+    expectedCodes: ["unreadable"],
+  },
+  { name: "Textless scan", docs: [make("")], expectedCodes: ["no-text"] },
+  {
+    name: "Missing transcript",
+    docs: [make(clean)],
+    expectedCodes: ["missing"],
+    expectations: { ...expected, required: ["resume", "transcript"] },
+  },
+  {
+    name: "Wrong cover target",
+    docs: [make(clean + "\nOld Company", { role: "cover-letter" })],
+    expectedCodes: ["organization"],
+    expectations: { ...expected, required: [], organization: "Northstar Labs" },
+  },
+];
+let tp = 0,
+  fp = 0,
+  fn = 0;
+const rows = cases.map((c) => {
+  const actual = new Set(
+    review(c.docs, c.expectations || expected).map((f) => f.code),
+  );
+  const gold = new Set(c.expectedCodes);
+  for (const code of actual) gold.has(code) ? tp++ : fp++;
+  for (const code of gold) if (!actual.has(code)) fn++;
+  return `| ${c.name} | ${[...gold].join(", ") || "None"} | ${[...actual].join(", ") || "None"} | ${[...actual].every((c) => gold.has(c)) && [...gold].every((c) => actual.has(c)) ? "Pass" : "Fail"} |`;
+});
+const report = `# Synthetic evaluation\n\nRun with npm run evaluate. This is a small, hand-authored regression set, not independent validation or a real user study. Fixtures cover supported rule outcomes; PDF parsing and UI are separately covered by browser tests. Counts are per distinct finding code per case.\n\nCases: ${cases.length}. Correct expected finding codes: ${tp}. Unexpected finding codes: ${fp}. Missed expected finding codes: ${fn}.\n\n| Case | Expected codes | Actual codes | Outcome |\n|---|---|---|---|\n${rows.join("\n")}\n`;
+writeFileSync("docs/EVALUATION.md", report);
+console.log(
+  `Synthetic evaluation: ${cases.length} cases; ${fp} unexpected flags; ${fn} missed flags.`,
+);
+if (fp || fn) process.exitCode = 1;
