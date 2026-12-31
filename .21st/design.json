@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "project": {
+    "name": "lastlook",
+    "productType": "Browser-local student document review",
+    "stack": [
+      "react",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/styles.css"
+    ],
+    "components": [
+      "src/components/ThemeToggle.tsx"
+    ],
+    "assets": [],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "dark default with persistent light option",
+    "colors": {
+      "background": "#141617",
+      "surface": "#1c1e20",
+      "accent": "#79c9a9"
+    },
+    "typography": {
+      "interface": "Manrope Variable"
+    },
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {
+      "reducedMotion": "respected"
+    },
+    "density": "compact"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [
+      "radix-ui"
+    ],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": [
+    {
+      "decision": "Graphite surfaces, soft white text, existing green accent and Manrope; preserve section order and original PDF/scan appearance.",
+      "source": "Explicit user choice in chat"
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-31T13:32:48.753Z"
+}

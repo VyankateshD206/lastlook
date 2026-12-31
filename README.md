@@ -107,3 +107,9 @@ Property cleanup is optional and off by default. It removes PDF document Info an
 Scholarship/financial-aid mode is a local readiness checklist only. It has no GradBuddy integration, financial eligibility assessment or financial advice.
 
 The UI report is capped at 250 findings plus an explicit limit warning; rerun after corrections to expose additional issues. Up to 500 hyperlink targets per file are inspected, with a warning when this bound is reached. Repeated field candidates are bounded and treated as ambiguous rather than producing a guessed comparison. Report excerpts and details are length-bounded for display. These limits, along with file/page/expansion bounds, protect responsiveness rather than claiming unlimited processing.
+
+## Dark and light themes
+
+Dark mode is the first-visit default, even when the OS prefers light. Use the header theme button to switch to light or back to dark. Only `lastlook-theme` is stored in localStorage; changing themes preserves the current documents and results, syncs to other open tabs, and survives reload. If storage is blocked, the switch still works for the current page and a reload defaults to dark. Theme initialization runs before the app stylesheet to avoid a mismatched first paint.
+
+Semantic tokens cover workspace surfaces, inputs, native selects, focus rings, reports, requirement editors, portal dialogs, OCR controls and PDF toolbars. Original PDF pages and scan images retain their source appearance; they are not inverted. Playwright runs every browser workflow in both themes, including real OCR, ZIP export, mobile layout and accessibility checks. Theme polish follows [unslop by Damir Sokolovsky (@heydamir)](https://heydamir.design/unslop), CC BY 4.0, while preserving LastLook’s existing identity. The local 21st checker is used for UI review; registry search requires a separate sign-in.

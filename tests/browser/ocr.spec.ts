@@ -83,6 +83,11 @@ test("real local OCR, English/Hindi assets, text approval and stale-result inval
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(axe.violations).toEqual([]);
+  expect(
+    await page
+      .getByRole("img", { name: "Scanned original, page 1", exact: true })
+      .evaluate((el) => getComputedStyle(el).filter),
+  ).toBe("none");
   await page.getByRole("dialog").screenshot({ path: "docs/ocr-review.png" });
   await page
     .getByRole("button", { name: "Use reviewed text", exact: true })

@@ -4,4 +4,25 @@ export default defineConfig({
   use: { baseURL: "http://127.0.0.1:5173", headless: true },
   workers: 1,
   reporter: "list",
+  projects: [
+    {
+      name: "dark-default",
+      use: { colorScheme: "light", storageState: { cookies: [], origins: [] } },
+    },
+    {
+      name: "light",
+      use: {
+        colorScheme: "dark",
+        storageState: {
+          cookies: [],
+          origins: [
+            {
+              origin: "http://127.0.0.1:5173",
+              localStorage: [{ name: "lastlook-theme", value: "light" }],
+            },
+          ],
+        },
+      },
+    },
+  ],
 });

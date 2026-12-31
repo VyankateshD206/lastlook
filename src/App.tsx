@@ -1,4 +1,5 @@
 import PdfEvidence from "./components/PdfEvidence";
+import ThemeToggle from "./components/ThemeToggle";
 import { applyReviewedOcr } from "./lib/ocr-policy";
 import OcrReview from "./components/OcrReview";
 import RequirementsReview, {
@@ -375,13 +376,16 @@ export default function App() {
       </aside>
       <div className="main-shell">
         <header className="topbar">
-          <span>
+          <span className="breadcrumb">
             Workspace <ChevronRight size={14} aria-hidden="true" /> Document
             review
           </span>
-          <span className="local-badge">
-            <LockKeyhole size={14} aria-hidden="true" /> Processed locally
-          </span>
+          <div className="topbar-actions">
+            <span className="local-badge">
+              <LockKeyhole size={14} aria-hidden="true" /> Processed locally
+            </span>
+            <ThemeToggle />
+          </div>
         </header>
         <main id="workspace">
           <div className="page-heading">
@@ -1113,6 +1117,10 @@ export default function App() {
                   reports are stored wherever you download them and can include
                   personal details.
                 </p>
+                <p>
+                  Only your light/dark theme preference is remembered in browser
+                  storage. Documents and review details remain in tab memory.
+                </p>
                 <h3>Local does not mean invisible</h3>
                 <p>
                   Your browser, extensions and downloaded files are outside
@@ -1139,12 +1147,13 @@ export default function App() {
                   to check your files against requirements you review and apply.
                 </p>
                 <p>
-                  Compare explicit GPA and graduation fields between a résumé
-                  and transcript, and applicant contact fields between a résumé
-                  and cover letter. Findings show both excerpts. Review
-                  recipient leakage, figure/appendix references, Word comments
-                  and tracked changes, embedded properties, filenames and local
-                  link hygiene in the same report.
+                  Compare GPA, graduation and applicant contact fields between
+                  two résumés, as well as résumé/transcript and
+                  résumé/cover-letter pairs. Each pair is checked once. Findings
+                  show both excerpts. Review recipient leakage, figure/appendix
+                  references, Word comments and tracked changes, embedded
+                  properties, filenames and local link hygiene in the same
+                  report.
                 </p>
                 <p>
                   Student presets are editable starting points. After review,

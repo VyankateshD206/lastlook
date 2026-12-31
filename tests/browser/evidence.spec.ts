@@ -48,6 +48,16 @@ test("findings open the original PDF page with honest highlights, zoom and navig
     page.getByRole("img", { name: "Original PDF page 2", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("pdf-evidence-highlight")).not.toHaveCount(0);
+  expect(
+    await page
+      .locator(".pdf-sheet")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe("rgb(255, 255, 255)");
+  expect(
+    await page
+      .locator(".pdf-sheet canvas")
+      .evaluate((el) => getComputedStyle(el).filter),
+  ).toBe("none");
   await expect(async () => {
     const visible = await page
       .getByTestId("pdf-evidence-highlight")
