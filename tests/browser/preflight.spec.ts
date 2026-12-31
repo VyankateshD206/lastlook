@@ -19,6 +19,54 @@ async function pdfFile(name: string, text: string, author?: string) {
     buffer: Buffer.from(await pdf.save()),
   };
 }
+test("two résumés compare applicant contacts without requiring a cover letter", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByLabel("Choose documents", { exact: true })
+    .setInputFiles([
+      await pdfFile(
+        "resume-first.pdf",
+        "Alex Morgan\nEmail: alex@example.com\nPhone: 9876543210",
+      ),
+      await pdfFile(
+        "resume-second.pdf",
+        "Alex Morgan\nEmail: alternate@example.com\nPhone: 9123456789",
+      ),
+    ]);
+  await page
+    .getByRole("button", { name: "Review my documents", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Contact email differs across documents",
+      exact: true,
+    }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", {
+      name: "Phone number differs across documents",
+      exact: true,
+    }),
+  ).toHaveCount(1);
+  const finding = page.locator(".finding").filter({
+    has: page.getByRole("heading", {
+      name: "Contact email differs across documents",
+      exact: true,
+    }),
+  });
+  await expect(finding.locator(".cross-evidence")).toContainText(
+    "alex@example.com",
+  );
+  await expect(finding.locator(".cross-evidence")).toContainText(
+    "alternate@example.com",
+  );
+  await page.getByText("Passed checks and coverage", { exact: true }).click();
+  await expect(page.locator(".report-coverage")).not.toContainText(
+    "Cross-file contact comparison needs",
+  );
+});
 test("cross-file evidence, hygiene and a real renamed ZIP stay local", async ({
   page,
   context,

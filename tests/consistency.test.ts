@@ -12,6 +12,51 @@ const doc = (id: string, role: Doc["role"], text: string): Doc => ({
 });
 const codes = (docs: Doc[]) =>
   consistency(docs, defaults).findings.map((f) => f.code);
+it("compares two résumés once per pair and preserves evidence for all supported fields", () => {
+  const docs = [
+    doc(
+      "a",
+      "resume",
+      "Email: alex@example.com\nPhone: 9876543210\nGPA: 3.85/4\nGraduation: May 2027",
+    ),
+    doc(
+      "b",
+      "resume",
+      "Email: other@example.com\nPhone: 9123456789\nGPA: 3.79/4\nGraduation: June 2027",
+    ),
+  ];
+  const result = consistency(docs, defaults);
+  expect(result.findings.map((f) => f.code)).toEqual([
+    "cross-gpa",
+    "cross-graduation",
+    "cross-email",
+    "cross-phone",
+  ]);
+  expect(
+    result.findings.every(
+      (f) => f.docId === "a" && f.related?.[0].docId === "b",
+    ),
+  ).toBe(true);
+  expect(preflight(docs, defaults, []).coverage.join(" ")).not.toContain(
+    "needs two readable résumés",
+  );
+  expect(consistency([...docs].reverse(), defaults).findings).toHaveLength(4);
+});
+it("checks every distinct résumé pair without duplicates and reports matching contacts", () => {
+  const docs = ["a", "b", "c"].map((id) =>
+    doc(id, "resume", "Email: alex@example.com\nPhone: 9876543210"),
+  );
+  const result = consistency(docs, defaults);
+  expect(result.findings).toEqual([]);
+  expect(result.passed).toHaveLength(6);
+  docs[1].pages = [
+    "Email: first@example.com\nEmail: second@example.com\nPhone: 9876543210",
+  ];
+  expect(consistency(docs, defaults).findings).toEqual([]);
+  expect(consistency(docs, defaults).coverage.join(" ")).toContain(
+    "unambiguous",
+  );
+});
 it("compares GPA and labeled graduation dates with evidence from both files", () => {
   const docs = [
     doc("resume", "resume", "GPA: 3.85/4.0\nExpected graduation: May 2027"),

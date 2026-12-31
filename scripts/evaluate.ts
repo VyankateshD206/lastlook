@@ -196,6 +196,31 @@ const cases: {
     expectations: { ...expected, required: [] },
     expectedCodes: [],
   },
+  {
+    name: "Two resumes contact mismatch without cover letter",
+    docs: [
+      make(clean + "\nPhone: 9876543210"),
+      make("Alex Morgan\nEmail: alternate@example.com\nPhone: 9123456789", {
+        id: "b",
+        hash: "b",
+        name: "resume-second.pdf",
+      }),
+    ],
+    expectations: { ...expected, email: "" },
+    expectedCodes: ["multiple-emails", "cross-email", "cross-phone"],
+  },
+  {
+    name: "Two resumes matching contacts",
+    docs: [
+      make(clean + "\nPhone: 9876543210"),
+      make(clean + "\nPhone: 9876543210", {
+        id: "b",
+        hash: "b",
+        name: "resume-second.pdf",
+      }),
+    ],
+    expectedCodes: [],
+  },
 ];
 let tp = 0,
   fp = 0,

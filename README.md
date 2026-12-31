@@ -73,7 +73,7 @@ If a local reader fails to load, keep `npm run dev -- --port 5173` running and r
 
 Paste the actual application brief into the checklist panel. Supported explicit wording suggests required document types and maximum word, PDF page and MB/KB size limits. Review the compact suggestions and click **Apply checklist** once. Expand **Edit or view source** only when a rule needs changes; edits require applying the checklist again. Manual items use **Mark complete** and **Undo completion** buttons. Unrecognized lines remain manual items. A passed manual item is your confirmation, not an automated verification. Physical page limits are checked only for PDFs; unreadable text remains unchecked. Rules reevaluate when files change and can be exported with their original instructions and status.
 
-`npm run evaluate` runs 26 hand-authored synthetic regression cases and writes `docs/EVALUATION.md`. This is a reproducible baseline, not measured student impact or independent accuracy validation. The GitHub workflow runs unit tests, evaluation, production build and browser/accessibility tests on pushes and pull requests.
+`npm run evaluate` runs 28 hand-authored synthetic regression cases and writes `docs/EVALUATION.md`. This is a reproducible baseline, not measured student impact or independent accuracy validation. The GitHub workflow runs unit tests, evaluation, production build and browser/accessibility tests on pushes and pull requests.
 
 
 ## On-device OCR
@@ -92,7 +92,7 @@ Pages whose text was replaced by reviewed OCR show the original scan alongside t
 
 ## Cross-document consistency and hygiene
 
-The engine compares a résumé to a transcript for explicitly labeled GPA/CGPA and graduation/completion dates, and a résumé to a cover letter for applicant contact email and phone. It requires one unambiguous value in each file, skips incompatible GPA scales, ignores unlabeled dates and limits a year-only date comparison to the year. Different degrees, reporting periods and alternative contacts can explain a warning. Findings show both file excerpts with links to original PDF evidence. A matching value is a passed comparison, not verification against a registrar.
+The engine compares a résumé to a transcript for explicitly labeled GPA/CGPA and graduation/completion dates, and a résumé to a cover letter for applicant contact email and phone. Two uploaded résumés are compared for all four fields as well; each unordered file pair is checked once. Both files must be assigned the Résumé / CV document type. It requires one unambiguous value in each file, skips incompatible GPA scales, ignores unlabeled dates and limits a year-only date comparison to the year. Different degrees, reporting periods and alternative contacts can explain a warning. Findings show both file excerpts with links to original PDF evidence. A matching value is a passed comparison, not verification against a registrar.
 
 Cover-letter leakage checks explicit recipient lines and application-at/to/with phrases against the target organization; historical employers are not treated as recipients. These checks do not recognize all aliases or every organization mention. Other-document figure/appendix checks look for reference phrases and matching line-start captions/headings in the same extracted document. Image captions, complex layouts and separate attachments remain manual review.
 

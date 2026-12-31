@@ -114,6 +114,7 @@ export function consistency(docs: Doc[], expected: Expectations) {
     (d) => !d.error && d.pages.some((p) => p.trim()),
   );
   const resumes = readable.filter((d) => d.role === "resume");
+  const compared = new Set<string>();
   const addPair = (
     code: string,
     title: string,
@@ -135,12 +136,19 @@ export function consistency(docs: Doc[], expected: Expectations) {
     for (const other of readable.filter(
       (d) =>
         d.id !== resume.id &&
-        (d.role === "transcript" || d.role === "cover-letter"),
+        (d.role === "transcript" ||
+          d.role === "cover-letter" ||
+          d.role === "resume"),
     )) {
+      const pair = [resume.id, other.id].sort().join("\0");
+      if (compared.has(pair)) continue;
+      compared.add(pair);
       const kinds =
         other.role === "transcript"
           ? (["gpa", "graduation"] as const)
-          : (["email", "phone"] as const);
+          : other.role === "resume"
+            ? (["gpa", "graduation", "email", "phone"] as const)
+            : (["email", "phone"] as const);
       for (const kind of kinds) {
         const aa = facts(resume, kind),
           bb = facts(other, kind);
@@ -197,9 +205,12 @@ export function consistency(docs: Doc[], expected: Expectations) {
       }
     }
   }
-  if (!resumes.length || !readable.some((d) => d.role === "transcript"))
+  if (
+    !resumes.length ||
+    (resumes.length < 2 && !readable.some((d) => d.role === "transcript"))
+  )
     coverage.push(
-      "GPA and graduation comparisons require a readable résumé and transcript with explicit labels. Unlabeled dates and multiple candidate values are not compared.",
+      "GPA and graduation comparisons require two readable résumés, or a résumé and transcript, with explicit labels. Unlabeled dates and multiple candidate values are not compared.",
     );
   for (const doc of readable) {
     if (doc.role === "cover-letter" && expected.organization.trim()) {

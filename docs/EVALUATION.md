@@ -2,7 +2,7 @@
 
 Run with npm run evaluate. This is a small, hand-authored regression set, not independent validation or a real user study. Fixtures cover supported rule outcomes; PDF parsing and UI are separately covered by browser tests. Counts are per distinct finding code per case.
 
-Cases: 26. Correct expected finding codes: 16. Unexpected finding codes: 0. Missed expected finding codes: 0.
+Cases: 28. Correct expected finding codes: 19. Unexpected finding codes: 0. Missed expected finding codes: 0.
 
 | Case | Expected codes | Actual codes | Outcome |
 |---|---|---|---|
@@ -32,3 +32,5 @@ Cases: 26. Correct expected finding codes: 16. Unexpected finding codes: 0. Miss
 | Unlabeled dates remain unverified | None | None | Pass |
 | Dangling figure reference | dangling-reference | dangling-reference | Pass |
 | Caption resolves a reference | None | None | Pass |
+| Two resumes contact mismatch without cover letter | multiple-emails, cross-email, cross-phone | multiple-emails, cross-email, cross-phone | Pass |
+| Two resumes matching contacts | None | None | Pass |

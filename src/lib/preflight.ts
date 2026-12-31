@@ -56,11 +56,19 @@ export function preflight(
     )
   )
     passed.push("Readable text is available in every uploaded file and page.");
-  if (!docs.some((d) => d.role === "cover-letter"))
+  const contactDocs = docs.filter(
+    (d) => !d.error && d.pages.some((p) => p.trim()),
+  );
+  if (
+    !contactDocs.some((d) => d.role === "resume") ||
+    (contactDocs.filter((d) => d.role === "resume").length < 2 &&
+      !contactDocs.some((d) => d.role === "cover-letter"))
+  )
     coverage.push(
-      "Cross-file contact comparison needs a résumé and cover letter. Recipient checks use explicit recipient/application phrases, not every organization mentioned.",
+      "Cross-file contact comparison needs two readable résumés, or a résumé and cover letter. Each field needs one unambiguous applicant value in both files.",
     );
   coverage.push(
+    "Recipient checks use explicit recipient/application phrases in cover letters, not every organization mentioned.",
     "Figure/appendix checks cover extracted captions and headings in files marked Other document. Image-only captions and references to separate attachments need manual review.",
     "Link checks are local syntax and annotation checks. Remote availability, eligibility and document authenticity are not verified.",
   );
