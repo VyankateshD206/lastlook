@@ -39,7 +39,7 @@ async function collect(name) {
     await collect(dependency);
 }
 for (const name of Object.keys(pkg.dependencies)) await collect(name);
-const text = `# Third-party notices\n\nLastLook uses the following open-source packages. Their license texts and notices accompany the app under public/licenses. Application logic and layout were implemented for LastLook; no earlier hackathon application was copied.\n\n| Package | Version | License | Notices |\n|---|---|---|---|\n${records.join("\n")}\n\nJSZip is used under its MIT option. Manrope is distributed under the SIL Open Font License. Please retain these notices when distributing the build.\n`;
+const text = `# Third-party notices\n\nLastLook uses the following open-source packages. Their license texts and notices accompany the app under public/licenses. Application logic and layout were implemented for LastLook; no earlier hackathon application was copied.\n\n| Package | Version | License | Notices |\n|---|---|---|---|\n${records.join("\n")}\n\nOCR traineddata is distributed from naptha/tessdata under Apache-2.0; see [tessdata-LICENSE](/licenses/tessdata-LICENSE). The npm language wrappers declare MIT. JSZip is used under its MIT option. Manrope is distributed under the SIL Open Font License. Please retain these notices when distributing the build.\n`;
 await writeFile("THIRD_PARTY_NOTICES.md", text);
 await writeFile("public/licenses/THIRD_PARTY_NOTICES.md", text);
 console.log(`Recorded ${records.length} runtime packages.`);

@@ -46,6 +46,7 @@ export default function RequirementsReview({ docs }: { docs: Doc[] }) {
               tool: "LastLook application checklist",
               createdAt: new Date().toISOString(),
               instructions,
+              files: docs.map((d) => ({ name: d.name, ocr: d.ocr || null })),
               rules: rules.map((r, i) => ({ ...r, result: results[i] })),
               scope:
                 "Suggestions are applied explicitly by the user. Parsing is limited to supported phrases; review the original instructions. Manual completions are user attestations.",

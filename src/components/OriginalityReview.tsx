@@ -16,7 +16,7 @@ export default function OriginalityReview({ docs }: { docs: Doc[] }) {
               referenceLabel: label,
               createdAt: new Date().toISOString(),
               coverage:
-                "Exact normalized matches of at least 8 words against the supplied reference only. No web or academic database search. Similarity is not proof of plagiarism. AI authorship is not determined.",
+                "Exact normalized matches of at least 8 words against the supplied reference only. No web or academic database search. Similarity is not proof of plagiarism. OCR text may include recognition errors or user corrections. AI authorship is not determined.",
               results,
             },
             null,

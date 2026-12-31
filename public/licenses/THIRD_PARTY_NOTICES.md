@@ -29,6 +29,8 @@ LastLook uses the following open-source packages. Their license texts and notice
 | use-callback-ref | 1.3.3 | MIT | [LICENSE](/licenses/use-callback-ref-LICENSE) |
 | use-sidecar | 1.1.3 | MIT | [LICENSE](/licenses/use-sidecar-LICENSE) |
 | detect-node-es | 1.1.0 | MIT | [LICENSE](/licenses/detect-node-es-LICENSE) |
+| @tesseract.js-data/eng | 1.0.0 | MIT |  |
+| @tesseract.js-data/hin | 1.0.0 | MIT |  |
 | jszip | 3.10.2 | (MIT OR GPL-3.0-or-later) | [LICENSE.markdown](/licenses/jszip-LICENSE.markdown) |
 | lie | 3.3.0 | MIT | [license.md](/licenses/lie-license.md) |
 | immediate | 3.0.6 | MIT | [LICENSE.txt](/licenses/immediate-LICENSE.txt) |
@@ -57,5 +59,18 @@ LastLook uses the following open-source packages. Their license texts and notice
 | react | 19.3.1 | MIT | [LICENSE](/licenses/react-LICENSE) |
 | react-dom | 19.3.1 | MIT | [LICENSE](/licenses/react-dom-LICENSE) |
 | scheduler | 0.28.0 | MIT | [LICENSE](/licenses/scheduler-LICENSE) |
+| tesseract.js | 7.0.0 | Apache-2.0 | [LICENSE.md](/licenses/tesseract.js-LICENSE.md) |
+| bmp-js | 0.1.0 | MIT | [LICENSE](/licenses/bmp-js-LICENSE) |
+| idb-keyval | 6.3.0 | Apache-2.0 | [LICENCE](/licenses/idb-keyval-LICENCE) |
+| is-url | 1.2.4 | MIT |  |
+| node-fetch | 2.7.0 | MIT | [LICENSE.md](/licenses/node-fetch-LICENSE.md) |
+| whatwg-url | 5.0.0 | MIT | [LICENSE.txt](/licenses/whatwg-url-LICENSE.txt) |
+| tr46 | 0.0.3 | MIT |  |
+| webidl-conversions | 3.0.1 | BSD-2-Clause | [LICENSE.md](/licenses/webidl-conversions-LICENSE.md) |
+| opencollective-postinstall | 2.0.3 | MIT | [LICENSE](/licenses/opencollective-postinstall-LICENSE) |
+| regenerator-runtime | 0.13.11 | MIT | [LICENSE](/licenses/regenerator-runtime-LICENSE) |
+| tesseract.js-core | 7.0.0 | Apache-2.0 | [LICENSE](/licenses/tesseract.js-core-LICENSE) |
+| wasm-feature-detect | 1.10.1 | Apache-2.0 | [LICENSE](/licenses/wasm-feature-detect-LICENSE) |
+| zlibjs | 0.3.1 | MIT | [LICENSE](/licenses/zlibjs-LICENSE) |
 
-JSZip is used under its MIT option. Manrope is distributed under the SIL Open Font License. Please retain these notices when distributing the build.
+OCR traineddata is distributed from naptha/tessdata under Apache-2.0; see [tessdata-LICENSE](/licenses/tessdata-LICENSE). The npm language wrappers declare MIT. JSZip is used under its MIT option. Manrope is distributed under the SIL Open Font License. Please retain these notices when distributing the build.

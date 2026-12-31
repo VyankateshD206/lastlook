@@ -13,6 +13,7 @@ export type Doc = {
   pages: string[];
   hash: string;
   error?: string;
+  ocr?: { pages: number[]; language: string; reviewed: true };
 };
 export type Expectations = {
   name: string;
@@ -229,7 +230,7 @@ export function reportText(
     `Files: ${docs.length}`,
     ...docs.map(
       (d) =>
-        `${d.name} — ${roles[d.role]} — ${d.error ? "Unreadable" : `${d.pages.length} page(s)`}`,
+        `${d.name} — ${roles[d.role]} — ${d.error ? "Unreadable" : `${d.pages.length} page(s)${d.ocr ? " — OCR text reviewed/edited by user" : ""}`}`,
     ),
     "",
     `Findings: ${findings.length}`,
@@ -248,6 +249,6 @@ export function reportText(
   return [
     ...lines,
     "",
-    "Automated checks have limited coverage. Scans, signatures, authenticity, eligibility, acceptance and live links are not verified. Acknowledgement does not resolve or remove a finding.",
+    "Automated checks have limited coverage. OCR-assisted text may contain recognition or user edits. Unreadable scans, signatures, authenticity, eligibility, acceptance and live links are not verified. Acknowledgement does not resolve or remove a finding.",
   ].join("\n");
 }

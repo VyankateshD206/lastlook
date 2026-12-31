@@ -1655,3 +1655,137 @@ select {
     padding: 18px 20px;
   }
 }
+.ocr-trigger {
+  display: flex;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.ocr-file-label {
+  display: block;
+  color: var(--green);
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.7;
+}
+.ocr-dialog {
+  width: min(960px, calc(100vw - 32px));
+}
+.ocr-settings {
+  display: flex;
+  gap: 20px;
+  margin-top: 22px;
+}
+.ocr-settings label {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  font-size: 14px;
+}
+.ocr-settings input,
+.ocr-settings select {
+  width: 100%;
+  height: 43px;
+  padding: 10px;
+  border: 1px solid #cbd7ce;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.ocr-note {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin: 18px 0;
+}
+.ocr-actions {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+.ocr-progress {
+  padding: 16px;
+  background: #edf5ef;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.ocr-progress progress {
+  width: 100%;
+  accent-color: var(--green);
+  margin-top: 10px;
+}
+.ocr-error {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #954430;
+  margin: 14px 0;
+}
+.ocr-review-intro {
+  font-size: 14px;
+  line-height: 1.9;
+  margin-top: 20px;
+}
+.ocr-page {
+  margin-top: 22px;
+}
+.ocr-page h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.ocr-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.ocr-comparison img {
+  width: 100%;
+  border: 1px solid var(--border);
+  height: auto;
+  align-self: start;
+}
+.ocr-comparison label {
+  font-size: 13px;
+  min-width: 0;
+}
+.ocr-comparison textarea {
+  display: block;
+  width: 100%;
+  min-height: 280px;
+  resize: vertical;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #cbd7ce;
+  border-radius: 5px;
+  font: inherit;
+  line-height: 1.9;
+}
+.ocr-apply {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  position: sticky;
+  bottom: -35px;
+  background: white;
+  border-top: 1px solid var(--border);
+  padding: 20px 0;
+  margin-top: 24px;
+}
+@media (max-width: 700px) {
+  .ocr-settings {
+    flex-direction: column;
+    gap: 15px;
+  }
+  .ocr-comparison {
+    grid-template-columns: 1fr;
+  }
+  .ocr-comparison img {
+    max-height: 400px;
+    object-fit: contain;
+  }
+  .ocr-apply {
+    bottom: -27px;
+    flex-wrap: wrap;
+  }
+  .ocr-settings label {
+    flex: none;
+  }
+}

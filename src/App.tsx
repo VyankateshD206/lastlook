@@ -1,3 +1,5 @@
+import { applyReviewedOcr } from "./lib/ocr-policy";
+import OcrReview from "./components/OcrReview";
 import RequirementsReview from "./components/RequirementsReview";
 import OriginalityReview from "./components/OriginalityReview";
 import { useRef, useState } from "react";
@@ -72,6 +74,8 @@ export default function App() {
   >(null);
   const [selected, setSelected] = useState<Finding | null>(null);
   const [selectedDoc, setSelectedDoc] = useState<Doc | null>(null);
+  const originals = useRef(new Map<string, File>());
+  const [ocrDoc, setOcrDoc] = useState<Doc | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
   function invalidate() {
@@ -99,7 +103,11 @@ export default function App() {
     invalidate();
     try {
       const parsed: Doc[] = [];
-      for (const file of files) parsed.push(await parseFile(file));
+      for (const file of files) {
+        const doc = await parseFile(file);
+        originals.current.set(doc.id, file);
+        parsed.push(doc);
+      }
       setDocs((d) => [...d, ...parsed]);
     } catch {
       setNotice(
@@ -115,19 +123,20 @@ export default function App() {
     invalidate();
     try {
       const parsed: Doc[] = [];
+      const sampleFiles = new Map<string, File>();
       for (const role of ["resume", "cover-letter", "transcript"] as Role[]) {
         const response = await fetch(
           `/samples/${fixed ? "fixed" : "sample"}-${role}.pdf`,
         );
         if (!response.ok) throw Error();
-        parsed.push(
-          await parseFile(
-            new File([await response.blob()], `${role}.pdf`, {
-              type: "application/pdf",
-            }),
-          ),
-        );
+        const file = new File([await response.blob()], `${role}.pdf`, {
+          type: "application/pdf",
+        });
+        const doc = await parseFile(file);
+        sampleFiles.set(doc.id, file);
+        parsed.push(doc);
       }
+      originals.current = sampleFiles;
       setDocs(parsed);
       setExpected({ ...sampleExpected });
       setNotice(
@@ -215,6 +224,7 @@ export default function App() {
       );
   }
   const contentVersion = docs.map((d) => d.id).join("|");
+  const ocrFile = ocrDoc ? originals.current.get(ocrDoc.id) : undefined;
   return (
     <div className="app-shell">
       <a className="skip-link" href="#workspace">
@@ -404,6 +414,23 @@ export default function App() {
                               </option>
                             ))}
                           </select>
+                          {d.ocr && (
+                            <span className="ocr-file-label">
+                              OCR text reviewed by you · original PDF unchanged
+                            </span>
+                          )}
+                          {d.name.toLowerCase().endsWith(".pdf") &&
+                            !d.error &&
+                            originals.current.has(d.id) && (
+                              <button
+                                className="text-button ocr-trigger"
+                                aria-label={`Read scanned text in ${d.name}`}
+                                onClick={() => setOcrDoc(d)}
+                              >
+                                <ScanText size={14} aria-hidden="true" /> Read
+                                scanned text
+                              </button>
+                            )}
                         </div>
                         <button
                           className="icon-button"
@@ -412,6 +439,7 @@ export default function App() {
                             setDocs((items) =>
                               items.filter((x) => x.id !== d.id),
                             );
+                            originals.current.delete(d.id);
                             invalidate();
                           }}
                         >
@@ -771,6 +799,27 @@ export default function App() {
           </footer>
         </main>
       </div>
+      {ocrDoc && ocrFile && (
+        <OcrReview
+          key={ocrDoc.id}
+          doc={ocrDoc}
+          file={ocrFile}
+          onClose={() => setOcrDoc(null)}
+          onApply={(recognized, language) => {
+            const updated = applyReviewedOcr(ocrDoc, recognized, language);
+            originals.current.delete(ocrDoc.id);
+            originals.current.set(updated.id, ocrFile);
+            setDocs((current) =>
+              current.map((d) => (d.id === ocrDoc.id ? updated : d)),
+            );
+            invalidate();
+            setOcrDoc(null);
+            setNotice(
+              "Reviewed OCR text applied. Run a fresh document review. The original PDF is unchanged.",
+            );
+          }}
+        />
+      )}
       <Dialog.Root
         open={dialog !== null}
         onOpenChange={(open) => {
@@ -814,10 +863,12 @@ export default function App() {
                 </p>
                 <h3>Nothing to remember to delete</h3>
                 <p>
-                  Files and expected details are kept in this tab’s memory.
-                  Refreshing, closing the tab or choosing New review clears
-                  them. Exported reports are stored wherever you download them
-                  and can include personal details.
+                  Original files, extracted text and expected details are kept
+                  in this tab’s memory. OCR engine files are served by this app;
+                  document contents are never sent for processing. Refreshing,
+                  closing the tab or choosing New review clears them. Exported
+                  reports are stored wherever you download them and can include
+                  personal details.
                 </p>
                 <h3>Local does not mean invisible</h3>
                 <p>
@@ -848,10 +899,12 @@ export default function App() {
                 </p>
                 <h3>Know the limits</h3>
                 <p>
-                  OCR is not included. Scans and pages without readable text
-                  require manual review. DOCX is displayed as a single text
-                  section, not physical pages. Initials, alternate emails and
-                  unusual formatting can produce findings that are intentional.
+                  Use Read scanned text on a PDF to run local English or Hindi
+                  OCR. Review and correct the text before using it. Pages
+                  without readable text still require manual review. DOCX is
+                  displayed as a single text section, not physical pages.
+                  Initials, alternate emails and unusual formatting can produce
+                  findings that are intentional.
                 </p>
                 <p>
                   LastLook does not authenticate documents, verify grades, check
@@ -872,6 +925,7 @@ export default function App() {
                 <button
                   className="button primary"
                   onClick={() => {
+                    originals.current.clear();
                     setDocs([]);
                     setReviewNonce((n) => n + 1);
                     setExpected({ ...defaults });
