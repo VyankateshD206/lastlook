@@ -1,3 +1,6 @@
+import * as pdfjs from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 import type { Doc, Role } from './review';
 const MAX_BYTES = 20 * 1024 * 1024;
 export async function parseFile(file: File): Promise<Doc> {
@@ -9,9 +12,6 @@ export async function parseFile(file: File): Promise<Doc> {
     const extension = file.name.split('.').pop()?.toLowerCase();
     if (extension === 'pdf') {
       if (!new TextDecoder().decode(buffer.slice(0, 1024)).includes('%PDF-')) throw Error('This file does not have a PDF header. Renaming a file does not convert it to PDF.');
-      const pdfjs = await import('pdfjs-dist');
-      const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
-      pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
       const task = pdfjs.getDocument({ data: buffer, useSystemFonts: true });
       task.onPassword = () => { void task.destroy(); };
       const pdf = await task.promise;
@@ -41,6 +41,7 @@ export async function parseFile(file: File): Promise<Doc> {
       if (text.includes('\0')) throw Error('This appears to contain binary data. Provide a UTF-8 text file.');
       doc.pages = [text];
     } else throw Error('Unsupported format. Add a PDF, DOCX or UTF-8 TXT file.');
-  } catch (e) { doc.error = e instanceof Error ? e.message : 'Unable to read this file. Try an unencrypted copy.'; }
+  } catch (e) { const message = e instanceof Error ? e.message : 'Unable to read this file. Try an unencrypted copy.';
+    doc.error = /dynamically imported|fetch.*module|Loading chunk/i.test(message) ? 'The document reader could not load. Reload LastLook and add this file again. If using the local preview, keep its server running.' : message; }
   return doc;
 }
