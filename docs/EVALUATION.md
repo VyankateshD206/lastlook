@@ -2,7 +2,7 @@
 
 Run with npm run evaluate. This is a small, hand-authored regression set, not independent validation or a real user study. Fixtures cover supported rule outcomes; PDF parsing and UI are separately covered by browser tests. Counts are per distinct finding code per case.
 
-Cases: 28. Correct expected finding codes: 19. Unexpected finding codes: 0. Missed expected finding codes: 0.
+Cases: 37. Correct expected finding codes: 26. Unexpected finding codes: 0. Missed expected finding codes: 0.
 
 | Case | Expected codes | Actual codes | Outcome |
 |---|---|---|---|
@@ -34,3 +34,12 @@ Cases: 28. Correct expected finding codes: 19. Unexpected finding codes: 0. Miss
 | Caption resolves a reference | None | None | Pass |
 | Two resumes contact mismatch without cover letter | multiple-emails, cross-email, cross-phone | multiple-emails, cross-email, cross-phone | Pass |
 | Two resumes matching contacts | None | None | Pass |
+| Todo app is legitimate resume content | None | None | Pass |
+| Template token [Hiring Manager] | placeholder | placeholder | Pass |
+| Template token <Company Name> | placeholder | placeholder | Pass |
+| Template token XXXX | placeholder | placeholder | Pass |
+| Surname-first comma record | None | None | Pass |
+| Unlabeled header phone mismatch | cross-phone | cross-phone | Pass |
+| Cumulative grade labels CPI: 9.1 / CPI: 8.1 | cross-gpa | cross-gpa | Pass |
+| Cumulative grade labels Cumulative Grade Point Average: 8.10 / CGPA 9.10 | cross-gpa | cross-gpa | Pass |
+| Wrong-company praise despite target presence | recipient-leak | recipient-leak | Pass |

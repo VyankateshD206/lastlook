@@ -222,6 +222,60 @@ const cases: {
     expectedCodes: [],
   },
 ];
+// Reproduced bugs are part of the portable evaluation as well as unit tests.
+cases.push(
+  {
+    name: "Todo app is legitimate resume content",
+    docs: [make(clean + "\nBuilt a Todo app in React")],
+    expectedCodes: [],
+  },
+  ...["[Hiring Manager]", "<Company Name>", "XXXX"].map((token) => ({
+    name: `Template token ${token}`,
+    docs: [make(clean + "\n" + token)],
+    expectedCodes: ["placeholder"],
+  })),
+  {
+    name: "Surname-first comma record",
+    docs: [make("RAO, Asha")],
+    expectations: { ...defaults, name: "Asha Rao" },
+    expectedCodes: [],
+  },
+  {
+    name: "Unlabeled header phone mismatch",
+    docs: [
+      make(clean + "\n9876543210"),
+      make(clean + "\n9123456789", { id: "b", hash: "b" }),
+    ],
+    expectedCodes: ["cross-phone"],
+  },
+  ...[
+    ["CPI: 9.1", "CPI: 8.1"],
+    ["Cumulative Grade Point Average: 8.10", "CGPA 9.10"],
+  ].map(([a, b]) => ({
+    name: `Cumulative grade labels ${a} / ${b}`,
+    docs: [
+      make(clean + "\n" + a),
+      make(clean + "\n" + b, {
+        id: "b",
+        hash: "b",
+        role: "transcript" as const,
+      }),
+    ],
+    expectedCodes: ["cross-gpa"],
+  })),
+  {
+    name: "Wrong-company praise despite target presence",
+    docs: [
+      make(
+        clean +
+          "\nI admire Microsoft's commitment to accessible technology. I am applying to Google.",
+        { role: "cover-letter" },
+      ),
+    ],
+    expectations: { ...expected, required: [], organization: "Google" },
+    expectedCodes: ["recipient-leak"],
+  },
+);
 let tp = 0,
   fp = 0,
   fn = 0;

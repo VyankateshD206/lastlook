@@ -1,4 +1,6 @@
-import type { Doc, Expectations, Finding } from "./review";
+import type { Doc, Expectations, Finding } from "./review.ts";
+import { contactCandidates } from "./applicant.ts";
+import { recipientChecks } from "./recipient.ts";
 type Evidence = { docId: string; page: number; quote: string };
 type Fact = Evidence & {
   value: string;
@@ -7,12 +9,6 @@ type Fact = Evidence & {
   label?: string;
 };
 type Draft = Omit<Finding, "id">;
-const canon = (text: string) =>
-  text
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
 const excerpt = (page: string, index: number, length: number) =>
   page.slice(Math.max(0, index - 45), index + length + 65);
 const months = [
@@ -33,18 +29,16 @@ function facts(
   doc: Doc,
   kind: "gpa" | "graduation" | "email" | "phone",
 ): Fact[] {
+  if (kind === "email" || kind === "phone")
+    return contactCandidates(doc, kind).map((f) => ({ ...f, docId: doc.id }));
   const out: Fact[] = [];
   let limited = false;
   doc.pages.forEach((page, i) => {
     if (limited) return;
-    const patterns: Record<typeof kind, RegExp> = {
-      gpa: /\b(?:(?:cumulative|overall)\s+)?(?:CGPA|GPA)\s*[:=\-]?\s*(\d{1,2}(?:\.\d{1,3})?)(?:\s*(?:\/|out of)\s*(\d{1,2}(?:\.\d+)?))?\b|\b(\d{1,2}\.\d{1,3})\s*(?:\/\s*(\d{1,2}(?:\.\d+)?))?\s*(?:CGPA|GPA)\b/gi,
+    const patterns: Record<"gpa" | "graduation", RegExp> = {
+      gpa: /\b(?:(?:cumulative|overall)\s+)?(?:CGPA|GPA|CPI|(?:cumulative\s+)?grade\s+point\s+average)\s*[:=\-]?\s*(\d{1,2}(?:\.\d{1,3})?)(?:\s*(?:\/|out of)\s*(\d{1,2}(?:\.\d+)?))?\b|\b(\d{1,2}\.\d{1,3})\s*(?:\/\s*(\d{1,2}(?:\.\d+)?))?\s*(?:CGPA|GPA|CPI|(?:cumulative\s+)?grade\s+point\s+average)\b/gi,
       graduation:
         /\b(?:expected\s+)?(?:graduation(?:\s+date)?|graduating|graduated|degree\s+(?:conferred|awarded)|completion\s+date)\s*[:\-]?\s*(?:in\s+)?((?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+)?20\d{2})\b/gi,
-      email:
-        /[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi,
-      phone:
-        /\b(?:phone|mobile|tel(?:ephone)?)\s*[:.]?\s*(\+?\d[\d\s().-]{5,24}\d)/gi,
     };
     for (const m of page.matchAll(patterns[kind])) {
       if (out.length >= 32) {
@@ -69,19 +63,6 @@ function facts(
         value = m[1].match(/20\d{2}/)![0];
         const monthIndex = months.indexOf(m[1].slice(0, 3).toLowerCase());
         month = monthIndex >= 0 ? monthIndex + 1 : undefined;
-      } else if (kind === "email") {
-        if (/(?:reference|referee|recipient|to)\s*:\s*$/i.test(before))
-          continue;
-        if (
-          !/(?:e-?mail|contact)\s*:?\s*$/i.test(before) &&
-          !(doc.role === "resume" && i === 0 && index < 300)
-        )
-          continue;
-      } else {
-        if (/(?:reference|referee|recipient)\s*:\s*$/i.test(before)) continue;
-        const digits = m[1].replace(/\D/g, "");
-        if (digits.length < 7 || digits.length > 15) continue;
-        value = digits;
       }
       out.push({
         docId: doc.id,
@@ -162,7 +143,7 @@ export function consistency(docs: Doc[], expected: Expectations) {
                 : "Phone number";
         if (aa.length !== 1 || bb.length !== 1) {
           coverage.push(
-            `${label}: ${resume.name} ↔ ${other.name}: requires one unambiguous labeled value in each file.`,
+            `${label}: ${resume.name} ↔ ${other.name}: requires one unambiguous value in each file; grades/dates need labels and unlabeled contacts must be in the applicant header.`,
           );
           continue;
         }
@@ -213,27 +194,8 @@ export function consistency(docs: Doc[], expected: Expectations) {
       "GPA and graduation comparisons require two readable résumés, or a résumé and transcript, with explicit labels. Unlabeled dates and multiple candidate values are not compared.",
     );
   for (const doc of readable) {
-    if (doc.role === "cover-letter" && expected.organization.trim()) {
-      doc.pages.forEach((page, i) => {
-        for (const m of page.matchAll(
-          /(?:^|\n)\s*(?:To|Company|Organization|University)\s*:\s*([^\n]{2,100})|\b(?:applying|application)\s+(?:for\s+[^.\n]{1,65}?\s+)?(?:at|to|with)\s+([\p{Lu}][\p{L}\p{N}& .'-]{1,70}?)(?=[,.!;\n]|$)/gu,
-        )) {
-          const candidate = (m[1] || m[2]).trim();
-          if (/@|https?:\/\//i.test(candidate)) continue;
-          const target = canon(expected.organization);
-          if (` ${canon(candidate)} `.includes(` ${target} `)) continue;
-          findings.push({
-            docId: doc.id,
-            page: i + 1,
-            quote: excerpt(page, m.index!, m[0].length),
-            code: "recipient-leak",
-            severity: "review",
-            title: "A recipient differs from your target",
-            detail: `This explicitly addressed/applied-to organization is “${candidate}”; your target is “${expected.organization.trim()}”. Review the context; aliases and department names may be intentional.`,
-          });
-        }
-      });
-    }
+    if (doc.role === "cover-letter" && expected.organization.trim())
+      findings.push(...recipientChecks(doc, expected.organization));
     if (doc.role !== "other") continue;
     const definitions = new Set<string>();
     const referencePattern =

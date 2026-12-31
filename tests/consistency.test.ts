@@ -12,6 +12,90 @@ const doc = (id: string, role: Doc["role"], text: string): Doc => ({
 });
 const codes = (docs: Doc[]) =>
   consistency(docs, defaults).findings.map((f) => f.code);
+it.each([
+  ["CPI: 9.1", "CPI: 8.1"],
+  ["Cumulative Grade Point Average: 8.10", "CGPA 9.10"],
+  ["CPI: 9.1/10", "CGPA: 8.1/10"],
+])("compares supported cumulative grade labels: %s / %s", (a, b) => {
+  const result = consistency(
+    [doc("a", "resume", a), doc("b", "transcript", b)],
+    defaults,
+  );
+  expect(result.findings.map((f) => f.code)).toEqual(["cross-gpa"]);
+  expect(result.findings[0].quote).toContain(a);
+  expect(result.findings[0].related?.[0].quote).toContain(b);
+});
+it("compares unlabeled applicant-header phones across two resumes and a letter", () => {
+  expect(
+    codes([
+      doc(
+        "a",
+        "resume",
+        "Asha Rao\nasha@example.com | +91 98765 43210\nProjects\nTodo app",
+      ),
+      doc(
+        "b",
+        "resume",
+        "Asha Rao\nasha@example.com | 91234 56789\nProjects\nTodo app",
+      ),
+    ]),
+  ).toEqual(["cross-phone"]);
+  expect(
+    codes([
+      doc("a", "resume", "Asha Rao\n(212) 555-0123"),
+      doc("b", "cover-letter", "Asha Rao\n212-555-0199\nDear Hiring Manager,"),
+    ]),
+  ).toEqual(["cross-phone"]);
+});
+it("does not infer phone numbers from identifiers, dates, references or body text", () => {
+  for (const text of [
+    "Roll number: 9876543210",
+    "Student ID: 9876543210",
+    "2026-12-31",
+    "References\nProfessor Rao\n9876543210",
+    "Education\nWorked on 9876543210 records",
+    "To: 9876543210",
+  ])
+    expect(
+      codes([doc("a", "resume", text), doc("b", "resume", "9123456789")]),
+    ).toEqual([]);
+  expect(
+    codes([
+      doc("a", "resume", "9876543210 | 9123456789"),
+      doc("b", "resume", "9988776655"),
+    ]),
+  ).toEqual([]);
+});
+it.each([
+  "I admire Microsoft’s commitment to accessible technology. Google.",
+  "Microsoft's mission inspires my application. I am excited by Microsoft's culture. Google.",
+  "I have long admired Microsoft. Google.",
+  "I am inspired by Microsoft's innovation. Google.",
+])(
+  "flags praise for another company even if the target appears: %s",
+  (text) => {
+    const result = consistency([doc("letter", "cover-letter", text)], {
+      ...defaults,
+      organization: "Google",
+    });
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0].code).toBe("recipient-leak");
+    expect(result.findings[0].quote).toContain("Microsoft");
+  },
+);
+it("does not flag ordinary tools, historical employers or correct-target praise", () => {
+  const result = consistency(
+    [
+      doc(
+        "letter",
+        "cover-letter",
+        "I admire Google's mission. I used Microsoft Excel and Microsoft's products in my previous role at Microsoft. Previously, I wanted to join Microsoft. I am applying to Google.",
+      ),
+    ],
+    { ...defaults, organization: "Google" },
+  );
+  expect(result.findings).toEqual([]);
+});
 it("compares two résumés once per pair and preserves evidence for all supported fields", () => {
   const docs = [
     doc(

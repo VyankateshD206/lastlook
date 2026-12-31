@@ -15,6 +15,39 @@ const expected = {
   email: "alex@example.com",
 };
 describe("document preflight", () => {
+  it.each([
+    "Built a Todo app in React",
+    "Built a TODO app in React",
+    "Built a todo list",
+    "Built a To-do app in React",
+  ])("does not flag a CS project: %s", (text) => {
+    expect(
+      review([doc(text)], defaults).some((f) => f.code === "placeholder"),
+    ).toBe(false);
+  });
+  it.each([
+    "[Hiring Manager]",
+    "<Company Name>",
+    "XXXX",
+    "TODO: replace this paragraph",
+  ])("flags an unfinished token with evidence: %s", (text) => {
+    const finding = review([doc(text)], defaults).find(
+      (f) => f.code === "placeholder",
+    );
+    expect(finding?.severity).toBe("attention");
+    expect(finding?.quote).toContain(text);
+  });
+  it("accepts surname-first names without accepting scattered tokens or partial surnames", () => {
+    const e = { ...defaults, name: "Asha Rao" };
+    expect(review([doc("RAO, Asha")], e)).toEqual([]);
+    for (const text of [
+      "RAO, Ashanti",
+      "RAO, Asha Kumar",
+      "Asha worked with Rao",
+      "Asha Raofield",
+    ])
+      expect(review([doc(text)], e).some((f) => f.code === "name")).toBe(true);
+  });
   it("accepts a matching document without findings", () =>
     expect(
       review([doc("Alex Morgan\nEmail: alex@example.com")], expected),

@@ -1,3 +1,4 @@
+import { contactCandidates } from "./applicant.ts";
 export type Role = "resume" | "cover-letter" | "transcript" | "other";
 export const roles: Record<Role, string> = {
   resume: "Résumé / CV",
@@ -56,6 +57,21 @@ export const normalize = (s: string) =>
     .replace(/\s+/g, " ");
 const contains = (text: string, value: string) =>
   ` ${normalize(text)} `.includes(` ${normalize(value)} `);
+function containsName(text: string, name: string) {
+  if (contains(text, name)) return true;
+  const parts = normalize(name).split(" ");
+  if (parts.length < 2) return false;
+  // A surname-first record must still contain the complete, adjacent name.
+  // Do not accept scattered tokens or initials as an identity match.
+  return text.split(/\n/).some((line) => {
+    const comma = line.indexOf(",");
+    return (
+      comma >= 0 &&
+      normalize(line.slice(comma + 1) + " " + line.slice(0, comma)) ===
+        normalize(name)
+    );
+  });
+}
 export function review(docs: Doc[], expected: Expectations): Finding[] {
   const results: Finding[] = [];
   const add = (f: Omit<Finding, "id">) =>
@@ -115,6 +131,9 @@ export function review(docs: Doc[], expected: Expectations): Finding[] {
       });
       continue;
     }
+    const applicantEmails = new Set(
+      contactCandidates(doc, "email").map((f) => f.value),
+    );
     doc.pages.forEach((page, index) => {
       if (!page.trim())
         add({
@@ -128,10 +147,17 @@ export function review(docs: Doc[], expected: Expectations): Finding[] {
         });
       const placeholders = [
         ...page.matchAll(
-          /\[(?:your|company|insert|full|recipient|name|date|email|address|position|organization)[^\]\n]{0,65}\]|\{\{[^}\n]{1,65}\}\}|\b(?:TODO|TBD|Lorem ipsum)\b/gi,
+          /\[(?:your|company|hiring manager|insert|full|recipient|name|date|email|address|position|organization)[^\]\n]{0,65}\]|<(?:your|company|hiring manager|insert|full|recipient|name|date|email|address|position|organization)[^>\n]{0,65}>|\{\{[^}\n]{1,65}\}\}|\b(?:TBD|Lorem ipsum|X{4,})\b|\bTODO\b(?!\s+(?:app|application|list|project)\b)/gi,
         ),
       ];
-      for (const match of placeholders.slice(0, 12))
+      for (const match of placeholders
+        .filter(
+          (m) =>
+            // Todo/to-do is a normal project name; only the explicit all-caps
+            // task marker is a placeholder. Context also protects “TODO app”.
+            m[0].toLowerCase() !== "todo" || m[0] === "TODO",
+        )
+        .slice(0, 12))
         add({
           ...base,
           code: "placeholder",
@@ -155,17 +181,7 @@ export function review(docs: Doc[], expected: Expectations): Finding[] {
           ...(emails.get(email) || []),
           { doc, page: index + 1 },
         ]);
-        // Check labeled contact addresses and résumé headers, not referees or recipient addresses.
-        const preceding = page.slice(
-          Math.max(0, match.index! - 35),
-          match.index,
-        );
-        const explicitlyOther =
-          /(?:reference|referee|recipient|to)\s*:\s*$/i.test(preceding);
-        const isContact =
-          !explicitlyOther &&
-          (/(?:e-?mail|contact)\s*:?\s*$/i.test(preceding) ||
-            (doc.role === "resume" && index === 0 && match.index! < 300));
+        const isContact = applicantEmails.has(email);
         if (
           expected.email.trim() &&
           isContact &&
@@ -185,13 +201,13 @@ export function review(docs: Doc[], expected: Expectations): Finding[] {
           });
       }
     });
-    if (expected.name.trim() && !contains(text, expected.name))
+    if (expected.name.trim() && !containsName(text, expected.name))
       add({
         ...base,
         code: "name",
         severity: "review",
         title: "Your expected name was not found",
-        detail: `“${expected.name.trim()}” was not found as a complete phrase. Check initials, spelling and whether this is the correct person's file.`,
+        detail: `“${expected.name.trim()}” was not found as a complete phrase or a surname-first comma record. Check initials, spelling and whether this is the correct person's file.`,
         page: 1,
         quote: doc.pages[0].slice(0, 240),
       });
