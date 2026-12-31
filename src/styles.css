@@ -1467,23 +1467,6 @@ select {
 .requirements-input .coverage-note {
   margin: 0;
 }
-.checklist-summary {
-  padding: 18px 24px;
-  background: #edf5ef;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  line-height: 1.8;
-}
-.checklist-summary span {
-  color: #52675a;
-}
-.requirement-row {
-  padding: 22px 24px;
-  border-top: 1px solid var(--border);
-}
 .requirement-source {
   position: relative;
   padding-right: 36px;
@@ -1497,11 +1480,6 @@ select {
   color: #26332e;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.requirement-source .icon-button {
-  position: absolute;
-  top: 0;
-  right: 0;
 }
 .rule-controls {
   display: flex;
@@ -1527,55 +1505,153 @@ select {
 .rule-controls input {
   padding-right: 10px;
 }
-.rule-confirmations {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 18px 0;
-}
-.rule-confirmations label {
+.checklist-toolbar {
+  padding: 20px 24px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: #f3f8f5;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 20px;
+}
+.checklist-toolbar strong {
+  font-size: 15px;
+}
+.checklist-toolbar p {
   font-size: 13px;
-  line-height: 1.8;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 7px;
 }
-.rule-confirmations input {
-  accent-color: var(--green);
-  width: 16px;
-  height: 16px;
+.compact-requirement {
+  padding: 17px 24px;
+  border-bottom: 1px solid var(--border);
 }
-.rule-result {
-  background: #f1f4f2;
-  padding: 12px 16px;
-  border-radius: 6px;
-  font-size: 13px;
+.compact-rule-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
 }
-.rule-result p {
-  margin-top: 6px;
+.compact-rule-heading h3 {
+  font-size: 14px;
+  font-weight: 650;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
-.rule-result.pass {
-  background: #eaf5ee;
+.rule-state {
+  white-space: nowrap;
+  font-size: 12px;
+  border-radius: 4px;
+  background: #edf1ee;
+  padding: 4px 8px;
+  flex-shrink: 0;
+  color: #51655a;
+}
+.rule-state.pass {
+  background: #e8f3ec;
   color: #185c47;
 }
-.rule-result.attention {
-  background: #fff3e7;
+.rule-state.attention {
+  background: #fff0e0;
   color: #854e0c;
 }
-.requirement-list + .originality-actions {
-  margin-top: 20px;
+.compact-rule-detail {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
 }
-.requirement-source textarea {
-  width: 100%;
+.compact-rule-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.rule-details {
+  min-width: 0;
+  flex: 1;
+}
+.rule-details summary {
+  font-size: 12px;
+  color: var(--green);
+  cursor: pointer;
+  min-height: 30px;
+  padding: 5px 0;
+}
+.rule-editor {
+  padding: 16px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fafcfb;
+}
+.manual-source-label {
   display: block;
+  font-size: 13px;
+}
+.manual-source-label textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0 16px;
   padding: 10px;
-  border: 1px solid #cbd7ce;
-  border-radius: 5px;
   font: inherit;
-  font-size: 14px;
   line-height: 1.8;
   resize: vertical;
-  margin: 8px 0 16px;
+  border: 1px solid #cbd7ce;
+  border-radius: 5px;
+}
+.remove-rule {
+  margin-top: 14px;
+  color: #954430;
+}
+.manual-completion {
+  font-size: 12px;
+  min-height: 34px;
+  padding: 6px 11px;
+}
+.checklist-bottom {
+  padding: 18px 24px;
+}
+.checklist-bottom > p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.checklist-bottom .originality-actions {
+  margin: 15px 0 0;
+}
+@media (max-width: 700px) {
+  .checklist-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .compact-requirement {
+    padding: 16px 20px;
+  }
+  .compact-rule-heading {
+    gap: 8px;
+  }
+  .compact-rule-heading h3 {
+    font-size: 13px;
+  }
+  .rule-state {
+    font-size: 11px;
+  }
+  .compact-rule-actions {
+    flex-wrap: wrap;
+  }
+  .rule-editor {
+    padding: 13px;
+  }
+  .rule-controls {
+    flex-direction: column;
+  }
+  .checklist-bottom {
+    padding: 18px 20px;
+  }
 }

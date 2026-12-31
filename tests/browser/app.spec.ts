@@ -222,16 +222,18 @@ test("application instructions become confirmed rules with live word limits and 
   ).toHaveValue("Keep the original instructions while files load.");
   await page.getByRole("button", { name: "Use example instructions" }).click();
   await page
-    .getByRole("button", { name: "Suggest checklist", exact: true })
+    .getByRole("button", { name: "Build checklist", exact: true })
     .click();
   await expect(
-    page.getByText("0 of 6 requirements passed", { exact: true }),
+    page.getByText("6 suggested checks to apply", { exact: true }),
   ).toBeVisible();
+  await page
+    .getByText("Edit or view source for requirement 4", { exact: true })
+    .click();
   await page.getByLabel("Limit for requirement 4", { exact: true }).fill("5");
-  for (const checkbox of await page
-    .getByLabel("I confirmed this interpretation", { exact: true })
-    .all())
-    await checkbox.check();
+  await page
+    .getByRole("button", { name: "Apply checklist", exact: true })
+    .click();
   await expect(
     page.getByText("4 of 6 requirements passed", { exact: true }),
   ).toBeVisible();
@@ -239,11 +241,14 @@ test("application instructions become confirmed rules with live word limits and 
     page.getByText("1 need attention · 1 not checked", { exact: true }),
   ).toBeVisible();
   await page
-    .getByLabel("I completed this manual requirement", { exact: true })
-    .check();
+    .getByRole("button", { name: "Complete manual requirement 6", exact: true })
+    .click();
   await expect(
     page.getByText("5 of 6 requirements passed", { exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByLabel("I confirmed this interpretation", { exact: true }),
+  ).toHaveCount(0);
   const download = page.waitForEvent("download");
   await page
     .getByRole("button", { name: "Export checklist", exact: true })
@@ -253,8 +258,11 @@ test("application instructions become confirmed rules with live word limits and 
   );
   await page.getByRole("button", { name: "Remove transcript.pdf" }).click();
   await expect(
-    page.getByLabel("I completed this manual requirement", { exact: true }),
-  ).not.toBeChecked();
+    page.getByRole("button", {
+      name: "Complete manual requirement 6",
+      exact: true,
+    }),
+  ).toHaveAttribute("aria-pressed", "false");
   await expect(
     page.getByText("No file is assigned as Transcript.", { exact: true }),
   ).toBeVisible();
@@ -262,4 +270,29 @@ test("application instructions become confirmed rules with live word limits and 
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(result.violations).toEqual([]);
+  await page
+    .getByText("Edit or view source for requirement 4", { exact: true })
+    .click();
+  await page
+    .locator(".requirements-panel")
+    .screenshot({ path: "docs/checklist-compact-desktop.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page
+    .locator(".requirements-panel")
+    .screenshot({ path: "docs/checklist-compact-mobile.png" });
+  await page
+    .getByText("Edit or view source for requirement 4", { exact: true })
+    .click();
+  await page.getByLabel("Limit for requirement 4", { exact: true }).fill("6");
+  await expect(
+    page.getByText("1 suggested check to apply", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Apply checklist", exact: true }),
+  ).toBeEnabled();
 });
