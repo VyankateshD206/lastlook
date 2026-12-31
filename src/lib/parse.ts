@@ -1,0 +1,46 @@
+import type { Doc, Role } from './review';
+const MAX_BYTES = 20 * 1024 * 1024;
+export async function parseFile(file: File): Promise<Doc> {
+  const doc: Doc = { id: crypto.randomUUID(), name: file.name, size: file.size, role: /cover/i.test(file.name) ? 'cover-letter' : /transcript/i.test(file.name) ? 'transcript' : /resume|cv\b/i.test(file.name) ? 'resume' : 'other' as Role, pages: [], hash: '' };
+  try {
+    if (file.size > MAX_BYTES) throw Error('Files above 20 MB are not supported. Use a smaller file.');
+    const buffer = await file.arrayBuffer();
+    doc.hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buffer))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const extension = file.name.split('.').pop()?.toLowerCase();
+    if (extension === 'pdf') {
+      if (!new TextDecoder().decode(buffer.slice(0, 1024)).includes('%PDF-')) throw Error('This file does not have a PDF header. Renaming a file does not convert it to PDF.');
+      const pdfjs = await import('pdfjs-dist');
+      const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+      pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+      const task = pdfjs.getDocument({ data: buffer, isEvalSupported: false, useSystemFonts: true });
+      task.onPassword = () => { void task.destroy(); };
+      const pdf = await task.promise;
+      try {
+        if (pdf.numPages > 40) throw Error('PDFs above 40 pages are not supported. Split this file before reviewing.');
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i); const content = await page.getTextContent();
+          doc.pages.push(content.items.map(item => 'str' in item ? item.str + (item.hasEOL ? '\n' : ' ') : '').join(''));
+          page.cleanup();
+        }
+      } finally { await pdf.destroy(); }
+    } else if (extension === 'docx') {
+      const { default: JSZip } = await import('jszip');
+      const zip = await JSZip.loadAsync(buffer);
+      let expanded = 0;
+      for (const entry of Object.values(zip.files)) {
+        const size = (entry as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize || 0;
+        expanded += size;
+      }
+      if (expanded > 50 * 1024 * 1024) throw Error('This DOCX expands beyond the 50 MB processing limit.');
+      if (!zip.file('word/document.xml')) throw Error('This file is not a valid Word DOCX document.');
+      const mammoth = await import('mammoth');
+      const result = await mammoth.extractRawText({ arrayBuffer: buffer });
+      doc.pages = [result.value]; // DOCX reflows; section 1 is not a physical page.
+    } else if (extension === 'txt') {
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      if (text.includes('\0')) throw Error('This appears to contain binary data. Provide a UTF-8 text file.');
+      doc.pages = [text];
+    } else throw Error('Unsupported format. Add a PDF, DOCX or UTF-8 TXT file.');
+  } catch (e) { doc.error = e instanceof Error ? e.message : 'Unable to read this file. Try an unencrypted copy.'; }
+  return doc;
+}
