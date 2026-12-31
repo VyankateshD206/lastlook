@@ -166,6 +166,7 @@ test("application instructions become confirmed rules with live word limits and 
   page,
 }) => {
   await page.goto("/");
+  await page.locator(".advanced-setup > summary").click();
   await page
     .getByLabel("Application instructions", { exact: true })
     .fill("Keep the original instructions while files load.");

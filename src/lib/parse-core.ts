@@ -1,7 +1,8 @@
 import * as pdfjs from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-import type { Doc, Role } from "./review";
+import type { Doc } from "./review";
+import { detectRole } from "./document-type";
 import { emptyInspection, inspectDocx } from "./inspection";
 const MAX_BYTES = 20 * 1024 * 1024;
 export async function parseFile(file: File): Promise<Doc> {
@@ -9,13 +10,7 @@ export async function parseFile(file: File): Promise<Doc> {
     id: crypto.randomUUID(),
     name: file.name,
     size: file.size,
-    role: /cover/i.test(file.name)
-      ? "cover-letter"
-      : /transcript/i.test(file.name)
-        ? "transcript"
-        : /resume|cv\b/i.test(file.name)
-          ? "resume"
-          : ("other" as Role),
+    role: detectRole(file.name),
     pages: [],
     hash: "",
     inspection: emptyInspection(),
@@ -148,5 +143,6 @@ export async function parseFile(file: File): Promise<Doc> {
       ? "The document reader could not load. Reload LastLook and add this file again. If using the local preview, keep its server running."
       : message;
   }
+  if (!doc.error) doc.role = detectRole(file.name, doc.pages);
   return doc;
 }

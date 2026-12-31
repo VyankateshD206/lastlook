@@ -202,6 +202,7 @@ test("presets populate editable requirements, report invalidates, and Word revis
   page,
 }) => {
   await page.goto("/");
+  await page.locator(".advanced-setup > summary").click();
   await page
     .getByLabel("Start with a student preset", { exact: true })
     .selectOption("scholarship");

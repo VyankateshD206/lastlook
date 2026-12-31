@@ -293,14 +293,14 @@ nav {
 main {
   max-width: 1320px;
   margin: auto;
-  padding: 40px 44px 0;
+  padding: 24px 44px 0;
 }
 .page-heading {
   display: flex;
   justify-content: space-between;
   gap: 24px;
   align-items: center;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 .eyebrow {
   font-size: 13px;
@@ -309,7 +309,7 @@ main {
   margin-bottom: 9px;
 }
 h1 {
-  font-size: clamp(27px, 3vw, 38px);
+  font-size: clamp(24px, 2.5vw, 32px);
   font-weight: 600;
   letter-spacing: -1.4px;
   line-height: 1.25;
@@ -1922,6 +1922,50 @@ select {
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--surface);
+}
+.advanced-setup {
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.advanced-setup > summary {
+  padding: 20px 24px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.advanced-setup > summary span {
+  margin-left: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 13px;
+}
+.advanced-content {
+  border-top: 1px solid var(--border);
+  padding: 24px;
+}
+.advanced-content .preset-picker {
+  padding: 0;
+  border: 0;
+}
+.advanced-content .required-block,
+.advanced-content .inline-field {
+  margin: 0 0 24px;
+}
+.autofill-note {
+  margin: 0 24px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+@media (max-width: 600px) {
+  .advanced-setup > summary span {
+    display: block;
+    margin: 8px 0 0;
+  }
+  .advanced-content {
+    padding: 16px;
+  }
 }
 .preset-picker label {
   font-weight: 600;

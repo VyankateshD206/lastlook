@@ -8,13 +8,13 @@ import RequirementsReview, {
 import SubmissionBundle from "./components/SubmissionBundle";
 import { documentJob } from "./lib/document-client";
 import { presets } from "./lib/presets";
+import { resumeDetails } from "./lib/applicant";
 import { suggestRules, checkRule } from "./lib/requirements";
 import type { Preflight } from "./lib/preflight";
 import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Check,
-  CheckCheck,
   FileText,
   Plus,
   Upload,
@@ -74,6 +74,17 @@ export default function App() {
   });
   const [preset, setPreset] = useState("");
   const [checklistExpanded, setChecklistExpanded] = useState(true);
+  const editedDetails = useRef(new Set<"name" | "email">());
+  useEffect(() => {
+    const suggested = resumeDetails(docs);
+    setExpected((current) => ({
+      ...current,
+      name: editedDetails.current.has("name") ? current.name : suggested.name,
+      email: editedDetails.current.has("email")
+        ? current.email
+        : suggested.email,
+    }));
+  }, [docs]);
   const [extras, setExtras] = useState<Pick<Preflight, "passed" | "coverage">>({
     passed: [],
     coverage: [],
@@ -110,6 +121,7 @@ export default function App() {
     key: K,
     value: Expectations[K],
   ) {
+    if (key === "name" || key === "email") editedDetails.current.add(key);
     setExpected((e) => ({ ...e, [key]: value }));
     invalidate();
   }
@@ -161,6 +173,7 @@ export default function App() {
       }
       originals.current = sampleFiles;
       setDocs(parsed);
+      editedDetails.current = new Set(["name", "email"]);
       setExpected({ ...sampleExpected });
       setNotice(
         fixed
@@ -390,11 +403,10 @@ export default function App() {
         <main id="workspace">
           <div className="page-heading">
             <div>
-              <p className="eyebrow">Before the next big thing</p>
-              <h1>Give it one last look.</h1>
+              <h1>Catch the company you forgot to change.</h1>
               <p>
-                Small details. Real consequences. Check your documents before
-                you submit.
+                Drop your résumé and cover letter, add the target company, and
+                check before you send.
               </p>
             </div>
             <button
@@ -404,19 +416,6 @@ export default function App() {
             >
               <Plus {...iconProps} /> New review
             </button>
-          </div>
-          <div className="intro-strip">
-            <div className="intro-symbol">
-              <CheckCheck size={23} aria-hidden="true" />
-            </div>
-            <div>
-              <strong>The right files. The right details.</strong>
-              <span>
-                Compare details across files. Catch unfinished text and missing
-                attachments before you submit.
-              </span>
-            </div>
-            <span className="strip-tag">No sign-up needed</span>
           </div>
           {notice && (
             <div className="notice" role="status">
@@ -431,29 +430,6 @@ export default function App() {
           )}
           <fieldset className="workspace-fields" disabled={busy}>
             <legend className="sr-only">Document review inputs</legend>
-            <div className="preset-picker">
-              <label htmlFor="submission-preset">
-                Start with a student preset
-              </label>
-              <select
-                id="submission-preset"
-                value={preset}
-                onChange={(e) => applyPreset(e.target.value)}
-              >
-                <option value="" disabled>
-                  Custom setup
-                </option>
-                {presets.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-              <p>
-                Starting points only. Review your actual instructions; presets
-                do not establish eligibility.
-              </p>
-            </div>
             <div className="work-grid">
               <section
                 className="panel documents-panel"
@@ -465,7 +441,9 @@ export default function App() {
                       Your documents{" "}
                       <span className="count">{docs.length}</span>
                     </h2>
-                    <p>Add the files you plan to submit.</p>
+                    <p>
+                      Types are detected locally. You can change them below.
+                    </p>
                   </div>
                   <Files size={21} className="muted" aria-hidden="true" />
                 </div>
@@ -604,9 +582,25 @@ export default function App() {
                 <div className="section-heading">
                   <div>
                     <h2 id="details-title">Target details</h2>
-                    <p>Optional details make the checks more useful.</p>
+                    <p>Add the company you are sending this application to.</p>
                   </div>
                 </div>
+                <label className="field">
+                  Target organization{" "}
+                  <span className="field-note">For cover letters</span>
+                  <input
+                    value={expected.organization}
+                    placeholder="e.g. Northstar Labs"
+                    maxLength={150}
+                    onChange={(e) =>
+                      updateExpected("organization", e.target.value)
+                    }
+                  />
+                </label>
+                <p className="autofill-note">
+                  Name and email are suggested from an unambiguous résumé
+                  header. Check them; your edits always take priority.
+                </p>
                 <label className="field">
                   Your full name
                   <input
@@ -628,18 +622,37 @@ export default function App() {
                     onChange={(e) => updateExpected("email", e.target.value)}
                   />
                 </label>
-                <label className="field">
-                  Target organization{" "}
-                  <span className="field-note">For cover letters</span>
-                  <input
-                    value={expected.organization}
-                    placeholder="e.g. Northstar Labs"
-                    maxLength={150}
-                    onChange={(e) =>
-                      updateExpected("organization", e.target.value)
-                    }
-                  />
-                </label>
+              </section>
+            </div>
+            <details className="advanced-setup">
+              <summary>
+                Advanced{" "}
+                <span>Presets, required files & application checklist</span>
+              </summary>
+              <div className="advanced-content">
+                <div className="preset-picker">
+                  <label htmlFor="submission-preset">
+                    Start with a student preset
+                  </label>
+                  <select
+                    id="submission-preset"
+                    value={preset}
+                    onChange={(e) => applyPreset(e.target.value)}
+                  >
+                    <option value="" disabled>
+                      Custom setup
+                    </option>
+                    {presets.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p>
+                    Starting points only. Review your actual instructions;
+                    presets do not establish eligibility.
+                  </p>
+                </div>
                 <div className="required-block">
                   <p className="field-label">Required documents</p>
                   <div className="checkboxes">
@@ -684,29 +697,29 @@ export default function App() {
                     ))}
                   </select>
                 </label>
-              </section>
-            </div>
-            <details
-              className="checklist-setup"
-              open={checklistExpanded}
-              onToggle={(e) => setChecklistExpanded(e.currentTarget.open)}
-            >
-              <summary>
-                Application checklist{" "}
-                <span>
-                  {checklist.rules.length
-                    ? `${checklist.rules.length} requirements`
-                    : "Optional"}
-                </span>
-              </summary>
-              <RequirementsReview
-                docs={docs}
-                value={checklist}
-                onChange={(next) => {
-                  setChecklist(next);
-                  invalidate();
-                }}
-              />
+                <details
+                  className="checklist-setup"
+                  open={checklistExpanded}
+                  onToggle={(e) => setChecklistExpanded(e.currentTarget.open)}
+                >
+                  <summary>
+                    Application checklist{" "}
+                    <span>
+                      {checklist.rules.length
+                        ? `${checklist.rules.length} requirements`
+                        : "Optional"}
+                    </span>
+                  </summary>
+                  <RequirementsReview
+                    docs={docs}
+                    value={checklist}
+                    onChange={(next) => {
+                      setChecklist(next);
+                      invalidate();
+                    }}
+                  />
+                </details>
+              </div>
             </details>
             <div className="review-action">
               <button
@@ -1134,17 +1147,19 @@ export default function App() {
               <div className="dialog-prose">
                 <h3>Add, check, review</h3>
                 <p>
-                  Add up to 10 text-based PDFs, DOCX or TXT files. Confirm the
-                  document type for each file, enter expected details, and run
-                  the review. Open any finding to inspect its source.
+                  Add up to 10 text-based PDFs, DOCX or TXT files. Check the
+                  detected document types and suggested contact details, add a
+                  target, and run the review. Open any finding to inspect its
+                  source.
                 </p>
                 <h3>What gets checked</h3>
                 <p>
                   Expected name presence, labeled contact email mismatches,
-                  target organization in cover letters, common template
-                  placeholders, exact duplicate files, missing required document
-                  types, and your file-size limit. Use the application checklist
-                  to check your files against requirements you review and apply.
+                  recipient and company-specific praise in cover letters, common
+                  template placeholders, exact duplicate files, missing required
+                  document types, and your file-size limit. Use the application
+                  checklist to check your files against requirements you review
+                  and apply.
                 </p>
                 <p>
                   Compare GPA, graduation and applicant contact fields between
@@ -1194,6 +1209,7 @@ export default function App() {
                     setDocs([]);
                     setChecklist({ instructions: "", rules: [] });
                     setPreset("");
+                    editedDetails.current.clear();
                     setExpected({ ...defaults });
                     invalidate();
                     setNotice("");

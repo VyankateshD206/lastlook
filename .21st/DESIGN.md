@@ -3,3 +3,5 @@
 User-approved direction: graphite surfaces, soft white text, LastLook green and Manrope, preserving the existing layout. Dark mode is the default; light mode remains selectable. Semantic colors live in src/styles.css and cover portal dialogs, native controls, reports and OCR. Original PDF and scan appearance is preserved. Side-by-side source evidence remains the visual focus.
 
 Theme craft applies unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+
+Current setup follows the user-requested upload-first flow: documents and target details in the first row; presets, required files and checklist under a collapsed Advanced disclosure. The headline leads with wrong-company leakage. Detected types and suggested contact fields stay editable.
