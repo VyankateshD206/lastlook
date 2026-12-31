@@ -1,0 +1,168 @@
+import { it, expect } from "vitest";
+import { consistency } from "../src/lib/consistency";
+import { defaults, reportText, type Doc } from "../src/lib/review";
+import { preflight } from "../src/lib/preflight";
+const doc = (id: string, role: Doc["role"], text: string): Doc => ({
+  id,
+  role,
+  name: `${id}.txt`,
+  size: 100,
+  pages: [text],
+  hash: id,
+});
+const codes = (docs: Doc[]) =>
+  consistency(docs, defaults).findings.map((f) => f.code);
+it("compares GPA and labeled graduation dates with evidence from both files", () => {
+  const docs = [
+    doc("resume", "resume", "GPA: 3.85/4.0\nExpected graduation: May 2027"),
+    doc(
+      "transcript",
+      "transcript",
+      "Cumulative GPA: 3.79/4\nGraduation: June 2027",
+    ),
+  ];
+  const result = consistency(docs, defaults);
+  expect(result.findings.map((f) => f.code)).toEqual([
+    "cross-gpa",
+    "cross-graduation",
+  ]);
+  expect(result.findings[0].related?.[0].quote).toContain("3.79");
+  const report = preflight(docs, { ...defaults, required: [] }, []);
+  expect(reportText(docs, defaults, report.findings, [])).toContain(
+    "Compared with: transcript.txt",
+  );
+});
+it("accepts equivalent GPA formatting and compares a year-only date at year precision", () => {
+  const result = consistency(
+    [
+      doc("a", "resume", "3.85 GPA\nGraduation: May 2027"),
+      doc("b", "transcript", "GPA: 3.850\nGraduation: 2027"),
+    ],
+    defaults,
+  );
+  expect(result.findings).toEqual([]);
+  expect(result.passed).toHaveLength(2);
+  expect(result.passed[1]).toContain("year only");
+});
+it("skips incompatible GPA scales and ambiguous programs instead of guessing", () => {
+  expect(
+    codes([
+      doc("a", "resume", "CGPA: 8.5/10"),
+      doc("b", "transcript", "GPA: 3.79/4"),
+    ]),
+  ).toEqual([]);
+  expect(
+    codes([
+      doc("a", "resume", "GPA: 3.8\nGPA: 3.6"),
+      doc("b", "transcript", "GPA: 3.79"),
+    ]),
+  ).toEqual([]);
+  expect(
+    codes([
+      doc("a", "resume", "Semester GPA: 3.2\nMay 2027"),
+      doc("b", "transcript", "GPA: 3.79\nGraduation: June 2028"),
+    ]),
+  ).toEqual([]);
+});
+it("compares contact fields without confusing referees or phone formatting", () => {
+  const docs = [
+    doc(
+      "a",
+      "resume",
+      "Alex Morgan\nEmail: alex@example.com\nPhone: +91 98765 43210\nReference: referee@example.com",
+    ),
+    doc(
+      "b",
+      "cover-letter",
+      "Email: other@example.com\nPhone: 9876543210\nTo: recruiter@example.com",
+    ),
+  ];
+  expect(codes(docs)).toEqual(["cross-email"]);
+  docs[1].pages = ["Email: alex@example.com\nPhone: 9123456789"];
+  expect(codes(docs)).toEqual(["cross-phone"]);
+});
+it("flags explicit recipient leakage even when the correct target also appears", () => {
+  const result = consistency(
+    [
+      doc(
+        "a",
+        "cover-letter",
+        "To: Old University\nI am applying to New University.\nExperience at Previous Labs.",
+      ),
+    ],
+    { ...defaults, organization: "New University" },
+  );
+  expect(result.findings.map((f) => f.code)).toEqual(["recipient-leak"]);
+  expect(result.findings[0].quote).toContain("Old University");
+  expect(
+    consistency(
+      [
+        doc(
+          "a",
+          "cover-letter",
+          "I am applying for the internship at Old Labs.\nI previously worked for Prior Labs.",
+        ),
+      ],
+      { ...defaults, organization: "New Labs" },
+    ).findings,
+  ).toHaveLength(1);
+});
+it("checks figure references within a document and preserves uncertainty for image captions", () => {
+  const result = consistency(
+    [
+      doc(
+        "a",
+        "other",
+        "As shown in Figure 3, the current rises. See Appendix B.\nFigure 2: Setup\nAppendix B: Calculations",
+      ),
+      doc("b", "other", "Figure 3: Different report"),
+    ],
+    defaults,
+  );
+  expect(result.findings).toHaveLength(1);
+  expect(result.findings[0].title).toContain("Figure 3");
+  expect(result.findings[0].detail).toContain("Image-only captions");
+});
+it("does not equate different country codes or treat recipient emails as organizations", () => {
+  expect(
+    codes([
+      doc("a", "resume", "Phone: +91 9876543210"),
+      doc("b", "cover-letter", "Phone: +1 9876543210"),
+    ]),
+  ).toEqual(["cross-phone"]);
+  expect(
+    consistency(
+      [doc("a", "cover-letter", "To: recruiter@example.com\nNew University")],
+      { ...defaults, organization: "New University" },
+    ).findings,
+  ).toEqual([]);
+  expect(
+    codes([
+      doc("a", "resume", "GPA: 3.8/10"),
+      doc("b", "transcript", "GPA: 3.79"),
+    ]),
+  ).toEqual([]);
+});
+it("includes unapplied and manual requirements in the unified report without treating them as passes", () => {
+  const result = preflight([doc("a", "resume", "Alex Morgan")], defaults, [
+    {
+      id: "r",
+      kind: "manual",
+      target: "all",
+      source: "Check signature",
+      limit: 0,
+      confirmed: false,
+      done: false,
+    },
+  ]);
+  expect(result.findings.some((f) => f.code === "requirement")).toBe(true);
+  expect(result.passed.some((p) => p.includes("signature"))).toBe(false);
+});
+it("bounds report output and explicitly marks omitted findings", () => {
+  const file = doc("a", "resume", "");
+  file.pages = Array.from({ length: 30 }, () => "[Company Name] ".repeat(12));
+  const result = preflight([file], defaults, []);
+  expect(result.findings).toHaveLength(251);
+  expect(result.findings.at(-1)?.code).toBe("report-limit");
+  expect(result.coverage.join(" ")).toContain("does not include every");
+});

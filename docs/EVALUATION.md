@@ -2,7 +2,7 @@
 
 Run with npm run evaluate. This is a small, hand-authored regression set, not independent validation or a real user study. Fixtures cover supported rule outcomes; PDF parsing and UI are separately covered by browser tests. Counts are per distinct finding code per case.
 
-Cases: 20. Correct expected finding codes: 13. Unexpected finding codes: 0. Missed expected finding codes: 0.
+Cases: 26. Correct expected finding codes: 16. Unexpected finding codes: 0. Missed expected finding codes: 0.
 
 | Case | Expected codes | Actual codes | Outcome |
 |---|---|---|---|
@@ -26,3 +26,9 @@ Cases: 20. Correct expected finding codes: 13. Unexpected finding codes: 0. Miss
 | Textless scan | no-text | no-text | Pass |
 | Missing transcript | missing | missing | Pass |
 | Wrong cover target | organization | organization | Pass |
+| Cross-file GPA mismatch | cross-gpa | cross-gpa | Pass |
+| Incompatible GPA scales are not converted | None | None | Pass |
+| Labeled graduation mismatch | cross-graduation | cross-graduation | Pass |
+| Unlabeled dates remain unverified | None | None | Pass |
+| Dangling figure reference | dangling-reference | dangling-reference | Pass |
+| Caption resolves a reference | None | None | Pass |

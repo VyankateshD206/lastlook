@@ -31,6 +31,7 @@ LastLook uses the following open-source packages. Their license texts and notice
 | detect-node-es | 1.1.0 | MIT | [LICENSE](/licenses/detect-node-es-LICENSE) |
 | @tesseract.js-data/eng | 1.0.0 | MIT |  |
 | @tesseract.js-data/hin | 1.0.0 | MIT |  |
+| @xmldom/xmldom | 0.8.15 | MIT | [LICENSE](/licenses/xmldom-xmldom-LICENSE) |
 | jszip | 3.10.2 | (MIT OR GPL-3.0-or-later) | [LICENSE.markdown](/licenses/jszip-LICENSE.markdown) |
 | lie | 3.3.0 | MIT | [license.md](/licenses/lie-license.md) |
 | immediate | 3.0.6 | MIT | [LICENSE.txt](/licenses/immediate-LICENSE.txt) |
@@ -46,7 +47,6 @@ LastLook uses the following open-source packages. Their license texts and notice
 | setimmediate | 1.0.5 | MIT | [LICENSE.txt](/licenses/setimmediate-LICENSE.txt) |
 | lucide-react | 1.97.0 | ISC | [LICENSE](/licenses/lucide-react-LICENSE) |
 | mammoth | 1.13.1 | BSD-2-Clause | [LICENSE](/licenses/mammoth-LICENSE) |
-| @xmldom/xmldom | 0.8.15 | MIT | [LICENSE](/licenses/xmldom-xmldom-LICENSE) |
 | argparse | 3.0.5 | PSF-2.0 | [LICENSE](/licenses/argparse-LICENSE) |
 | base64-js | 1.5.1 | MIT | [LICENSE](/licenses/base64-js-LICENSE) |
 | dingbat-to-unicode | 1.0.2 | BSD-2-Clause | [LICENSE](/licenses/dingbat-to-unicode-LICENSE) |
@@ -55,6 +55,9 @@ LastLook uses the following open-source packages. Their license texts and notice
 | underscore | 1.13.9 | MIT | [LICENSE](/licenses/underscore-LICENSE) |
 | option | 0.2.4 | BSD-2-Clause | [LICENSE](/licenses/option-LICENSE) |
 | xmlbuilder | 10.1.1 | MIT | [LICENSE](/licenses/xmlbuilder-LICENSE) |
+| pdf-lib | 1.17.1 | MIT | [LICENSE.md](/licenses/pdf-lib-LICENSE.md) |
+| @pdf-lib/standard-fonts | 1.0.0 | MIT | [LICENSE.md](/licenses/pdf-lib-standard-fonts-LICENSE.md) |
+| @pdf-lib/upng | 1.0.1 | MIT | [LICENSE](/licenses/pdf-lib-upng-LICENSE) |
 | pdfjs-dist | 6.5.438 | Apache-2.0 | [LICENSE](/licenses/pdfjs-dist-LICENSE) |
 | react | 19.3.1 | MIT | [LICENSE](/licenses/react-LICENSE) |
 | react-dom | 19.3.1 | MIT | [LICENSE](/licenses/react-dom-LICENSE) |

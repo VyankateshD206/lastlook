@@ -1,3 +1,4 @@
+import { consistency } from "../src/lib/consistency.ts";
 import { writeFileSync } from "node:fs";
 import {
   review,
@@ -122,13 +123,89 @@ const cases: {
     expectedCodes: ["organization"],
     expectations: { ...expected, required: [], organization: "Northstar Labs" },
   },
+  {
+    name: "Cross-file GPA mismatch",
+    docs: [
+      make(clean + "\nGPA: 3.85/4"),
+      make(clean + "\nGPA: 3.79/4", {
+        id: "b",
+        hash: "b",
+        name: "transcript.pdf",
+        role: "transcript",
+      }),
+    ],
+    expectedCodes: ["cross-gpa"],
+  },
+  {
+    name: "Incompatible GPA scales are not converted",
+    docs: [
+      make(clean + "\nCGPA: 8.5/10"),
+      make(clean + "\nGPA: 3.79/4", {
+        id: "b",
+        hash: "b",
+        name: "transcript.pdf",
+        role: "transcript",
+      }),
+    ],
+    expectedCodes: [],
+  },
+  {
+    name: "Labeled graduation mismatch",
+    docs: [
+      make(clean + "\nGraduation: May 2027"),
+      make(clean + "\nGraduation: June 2027", {
+        id: "b",
+        hash: "b",
+        name: "transcript.pdf",
+        role: "transcript",
+      }),
+    ],
+    expectedCodes: ["cross-graduation"],
+  },
+  {
+    name: "Unlabeled dates remain unverified",
+    docs: [
+      make(clean + "\nMay 2027"),
+      make(clean + "\nGraduation: June 2028", {
+        id: "b",
+        hash: "b",
+        name: "transcript.pdf",
+        role: "transcript",
+      }),
+    ],
+    expectedCodes: [],
+  },
+  {
+    name: "Dangling figure reference",
+    docs: [
+      make(clean + "\nAs shown in Figure 3, this is relevant.", {
+        role: "other",
+      }),
+    ],
+    expectations: { ...expected, required: [] },
+    expectedCodes: ["dangling-reference"],
+  },
+  {
+    name: "Caption resolves a reference",
+    docs: [
+      make(
+        clean + "\nAs shown in Figure 3, this is relevant.\nFigure 3: Results",
+        { role: "other" },
+      ),
+    ],
+    expectations: { ...expected, required: [] },
+    expectedCodes: [],
+  },
 ];
 let tp = 0,
   fp = 0,
   fn = 0;
 const rows = cases.map((c) => {
   const actual = new Set(
-    review(c.docs, c.expectations || expected).map((f) => f.code),
+    [
+      ...review(c.docs, c.expectations || expected),
+      ...consistency(c.docs, c.expectations || expected).findings,
+    ].map((f) => f.code),
   );
   const gold = new Set(c.expectedCodes);
   for (const code of actual) gold.has(code) ? tp++ : fp++;

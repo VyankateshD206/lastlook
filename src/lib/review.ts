@@ -12,6 +12,13 @@ export type Doc = {
   role: Role;
   pages: string[];
   hash: string;
+  inspection?: {
+    metadata: Record<string, string>;
+    comments: number;
+    trackedChanges: number;
+    links: { url: string; page?: number; label?: string }[];
+    limitations: string[];
+  };
   error?: string;
   ocr?: { pages: number[]; language: string; reviewed: true };
 };
@@ -31,6 +38,7 @@ export type Finding = {
   docId?: string;
   page?: number;
   quote?: string;
+  related?: { docId: string; page: number; quote: string }[];
 };
 export const defaults: Expectations = {
   name: "",
@@ -244,6 +252,10 @@ export function reportText(
         ? `File: ${docs.find((d) => d.id === f.docId)?.name}, page: ${f.page || "N/A"}`
         : "Requirement / pack-level check",
       f.quote || "",
+      ...(f.related || []).flatMap((r) => [
+        `Compared with: ${docs.find((d) => d.id === r.docId)?.name || r.docId}, page/section ${r.page}`,
+        r.quote,
+      ]),
     ),
   );
   return [
