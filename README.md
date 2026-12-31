@@ -1,0 +1,65 @@
+# LastLook
+
+A little certainty before you submit. LastLook checks document packs for mismatched personal details, unfinished placeholders, missing required documents, duplicate contents and upload-size limits. It shows source text for every content finding and lets you acknowledge findings without removing them from the report.
+
+## Run
+
+Requires Node.js 24+ and npm. From this directory:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the printed local URL. No API keys, accounts or database are needed.
+
+```sh
+npm test                  # deterministic review rules
+npm run build             # TypeScript and production assets
+npm run preview           # production preview
+npm run test:browser       # dev server must be running on 127.0.0.1:5173
+```
+
+Playwright needs its matching Chromium installation (`npx playwright install chromium` if it is not already installed). Browser tests exercise real PDF/DOCX parsing, wrong identity, placeholders, corrupt and textless files, report download, acknowledgements, stale-result invalidation, corrected files, keyboard dialogs, mobile overflow, accessibility and outbound-request detection.
+
+## Use
+
+1. Add up to 10 PDF, DOCX or UTF-8 TXT files, each at most 20 MB. PDFs support up to 40 pages. Confirm each file's document type.
+2. Optionally enter your expected full name, contact email and target organization, then select required document types and a file-size limit.
+3. Run the review. Open a finding to inspect its source, correct the original file, remove the old copy and add the corrected copy.
+4. Rerun after any changes. Inputs changing clears old results and acknowledgements.
+5. Export a text or JSON report. Reports include expectations, findings and acknowledgements and may contain personal information.
+
+**Try an example** loads three actual, synthetic PDFs: a résumé, a cover letter with a placeholder, and a transcript containing someone else's details. **Load corrected example** replaces them with corrected documents. Both sets use exactly the same parser and checks as uploaded files. `npm run samples` regenerates the PDFs.
+
+## Coverage and limits
+
+- Name matching uses normalized complete phrases; initials and different name ordering may need review.
+- Email checks target labeled contact fields and the first 300 characters of a résumé, not every referee or recipient address. This is intentionally limited coverage, not proof all email fields are correct.
+- Organization presence is checked only in files marked as cover letters.
+- DOCX is a reflowable document and is shown as a single text section, not physical page numbers.
+- Scans, image-only pages, encrypted or unreadable files require manual review. No OCR is included.
+- A finding means something deserves review, not that the document is false. Signatures, grades, authenticity, eligibility, live links and application acceptance are not verified.
+- An acknowledged finding remains in exported reports. A pack with unreadable content remains explicitly incomplete.
+
+## Privacy
+
+Document bytes, extracted text and expectations are processed in the browser and kept only in tab memory. There is no backend, analytics, cloud AI or upload endpoint. Fonts and PDF workers are served with the application. Samples are fetched from the same origin only when selected. Refresh, close the tab or start a new review to clear the workspace. Downloads and browser extensions remain outside the app's control.
+
+## Architecture
+
+- `src/lib/parse.ts`: bounded local parsing via PDF.js, Mammoth and JSZip, binary header checks and SHA-256 exact-duplicate fingerprints.
+- `src/lib/review.ts`: deterministic rules, evidence locations and text-report export.
+- `src/App.tsx`: review state, input invalidation, accessible Radix dialogs, filtering and report downloads.
+- `scripts/generate-samples.mjs`: reproducible synthetic PDF assets using pdf-lib.
+- `tests/`: unit and browser workflows.
+
+## Credits and AI disclosure
+
+AI coding assistance was used for planning, implementation, documentation and testing. There is no runtime AI model. Review the code and limits before presenting the project and disclose AI assistance in the submission. Open-source packages are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); their notices are distributed with the build. `node scripts/licenses.mjs` regenerates the runtime dependency notice bundle.
+
+The repository contains its own Git history on `codex/lastlook`. The parent workspace Git metadata is read-only, so this project is an independent checkout in the `lastlook` subdirectory.
+
+## Demo outline
+
+Start with “College/University division.” Explain the wrong-attachment problem, load the example PDFs, run review, inspect a source, acknowledge a finding, export the report, load corrected files and rerun. Explain local parsing and evidence-backed rules, and disclose the use of AI coding assistance. Do not describe synthetic examples as real user outcomes.
