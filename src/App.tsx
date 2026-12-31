@@ -1,3 +1,4 @@
+import PdfEvidence from "./components/PdfEvidence";
 import { applyReviewedOcr } from "./lib/ocr-policy";
 import OcrReview from "./components/OcrReview";
 import RequirementsReview from "./components/RequirementsReview";
@@ -848,7 +849,7 @@ export default function App() {
             </Dialog.Title>
             <Dialog.Description>
               {dialog === "evidence"
-                ? "Extracted text is shown as read from the document. Check the original file for layout and images."
+                ? "View the original PDF page and its extracted text. Highlights show matching evidence where a unique location can be established."
                 : dialog === "reset"
                   ? "This clears the current files, expected details and results from this workspace."
                   : "A few things to know about your review."}
@@ -952,6 +953,14 @@ export default function App() {
                 {selectedDoc ? (
                   selectedDoc.error ? (
                     <p role="alert">{selectedDoc.error}</p>
+                  ) : selectedDoc.name.toLowerCase().endsWith(".pdf") &&
+                    originals.current.has(selectedDoc.id) ? (
+                    <PdfEvidence
+                      key={`${selectedDoc.id}:${selected?.id || "file"}`}
+                      doc={selectedDoc}
+                      file={originals.current.get(selectedDoc.id)!}
+                      finding={selected}
+                    />
                   ) : (
                     selectedDoc.pages.map((page, i) => (
                       <section className="source-page" key={i}>

@@ -56,7 +56,7 @@ Original files, extracted text and expectations are processed in the browser and
 
 ## Credits and AI disclosure
 
-AI coding assistance was used for planning, implementation, documentation and testing. There is no runtime AI model. Review the code and limits before presenting the project and disclose AI assistance in the submission. Open-source packages are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); their notices are distributed with the build. `node scripts/licenses.mjs` regenerates the runtime dependency notice bundle.
+AI coding assistance was used for planning, implementation, documentation and testing. Document checks are deterministic; local Tesseract models recognize scanned text. Review the code and limits before presenting the project and disclose AI assistance in the submission. Open-source packages are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); their notices are distributed with the build. `node scripts/licenses.mjs` regenerates the runtime dependency notice bundle.
 
 The repository contains its own Git history on `codex/lastlook`. The parent workspace Git metadata is read-only, so this project is an independent checkout in the `lastlook` subdirectory.
 
@@ -86,3 +86,9 @@ Choose **Read scanned text** under a PDF. Select up to 10 pages per run (for exa
 Compare each image with its editable extraction, then click **Use reviewed text**. Until then, all existing checks continue to use the original extraction. Applying OCR replaces only the selected text pages, preserves native text on other pages, invalidates old reports and manual completions, and records OCR provenance. It does not rewrite the PDF. Empty recognition stays unchecked. Engine confidence only triggers a review warning; it is not a verified accuracy score. Printed scans work best; handwriting, poor images and complex layouts can fail.
 
 The worker, WebAssembly cores and traineddata are served from this app. `npm run prepare:ocr` copies installed runtime assets into ignored `public/ocr/`; dev/build run it automatically. No document is uploaded and no third-party OCR endpoint is contacted. Language data is not saved by Tesseract in IndexedDB; ordinary browser caching of engine assets is possible. Original files and page previews remain in tab memory. English/Hindi packs come from the `@tesseract.js-data` packages and notices are bundled in `public/licenses`.
+
+## Visual PDF evidence
+
+Open a PDF finding to see the original page with page navigation and 75–200% zoom. A uniquely matched excerpt highlights the text lines containing it and scrolls into view. These are approximate line boundaries, not exact character selection. Repeated or missing excerpts receive no highlight. You can hide highlights and expand the extracted text for the current page.
+
+Pages whose text was replaced by reviewed OCR show the original scan alongside the reviewed text, without assigning image coordinates to edited words. Rendering stays in the browser using the original file retained in tab memory; PDFs are not uploaded or modified. DOCX and TXT evidence continues to use extracted text.

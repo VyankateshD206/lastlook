@@ -2,9 +2,9 @@
 
 One final document review before an application is submitted. The core workflow is add files, set expected details, run deterministic checks, inspect evidence, replace incorrect files, and export a review report.
 
-The product is a browser-local app. It does not require an account, API key, model, database or institution integration. Supported inputs are text-based PDF, DOCX and plain text. Unsupported, scanned, encrypted or unreadable files must be reported as requiring manual review, never silently marked clean.
+The product is a browser-local app. It does not require an account, API key, cloud model, database or institution integration. Supported inputs are PDF, DOCX and plain text. Scanned PDF pages can use local English/Hindi OCR after the user reviews the recognized text. Unsupported, encrypted or unreadable content must require review, never silently appear clean.
 
-The differentiating work is content consistency across documents, contextual organization checks, source evidence, reviewable findings, stale-result invalidation and an explicit distinction between checked, not checked and acknowledged findings. Expected identity always comes from the user. The app never authenticates documents or predicts application acceptance.
+The differentiating work is content consistency across documents, contextual organization checks, original PDF evidence with unique-match line highlights, reviewable findings, stale-result invalidation and an explicit distinction between checked, not checked and acknowledged findings. Expected identity always comes from the user. The app never authenticates documents or predicts application acceptance.
 
 ## Visual direction
 

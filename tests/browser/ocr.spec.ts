@@ -108,6 +108,14 @@ test("real local OCR, English/Hindi assets, text approval and stale-result inval
   await expect(page.getByRole("dialog")).toContainText(
     "User reviewed this OCR extraction.",
   );
+  await expect(
+    page.getByText(
+      "Original scan shown. OCR text was reviewed or edited by you; no exact-location highlight is assigned to it.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(page.getByTestId("pdf-evidence-highlight")).toHaveCount(0);
+  await page.getByLabel("PDF page", { exact: true }).selectOption("2");
   await expect(page.getByRole("dialog")).toContainText(
     "This native text on the second page should remain completely unchanged.",
   );
