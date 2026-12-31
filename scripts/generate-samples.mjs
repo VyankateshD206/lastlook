@@ -31,17 +31,17 @@ for (const fixed of [false, true])
             "GPA: 3.85/4.0",
             "Expected graduation: May 2027",
             "Phone: 9876543210",
-            "Project: An accessible student resource directory.",
+            "Project: Built a Todo app in React.",
             "Skills: JavaScript, Python, user research.",
           ]
         : role === "cover-letter"
           ? [
               "Email: alex@example.com",
               `Dear ${fixed ? "Northstar Labs" : "[Company Name]"} team,`,
-              `Company: ${fixed ? "Northstar Labs" : "Previous Labs"}`,
+              "Company: Northstar Labs",
               `Phone: ${fixed ? "9876543210" : "9123456789"}`,
               "I am applying for the summer engineering internship.",
-              "I enjoy building reliable tools that help people.",
+              `I admire ${fixed ? "Northstar Labs" : "Previous Labs"} and its inclusive culture.`,
               "Sincerely, Alex Morgan",
             ]
           : [
