@@ -113,7 +113,7 @@ export function hygiene(doc: Doc): Omit<Finding, "id">[] {
     });
   if (
     /\b(?:final[ _-]?(?:v\d+|final)|v\d{1,3}|copy)\b|\(\d+\)|\b(?:draft|untitled)\b/i.test(
-      doc.name,
+      doc.name.replace(/_/g, " "),
     )
   )
     add(

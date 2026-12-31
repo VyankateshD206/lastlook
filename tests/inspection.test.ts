@@ -2,6 +2,21 @@ import { it, expect } from "vitest";
 import JSZip from "jszip";
 import { inspectDocx, hygiene, xmlDocument } from "../src/lib/inspection";
 import type { Doc } from "../src/lib/review";
+it("recognizes underscore-separated filename markers without flagging ordinary words", () => {
+  const file: Doc = {
+    id: "a",
+    name: "Resume_Final_v4.pdf",
+    role: "resume",
+    size: 100,
+    pages: ["Alex"],
+    hash: "a",
+  };
+  expect(hygiene(file).map((f) => f.code)).toEqual(["filename"]);
+  expect(
+    hygiene({ ...file, name: "Draft_resume.pdf" }).map((f) => f.code),
+  ).toEqual(["filename"]);
+  expect(hygiene({ ...file, name: "Alex_Copywriter_Resume.pdf" })).toEqual([]);
+});
 it("inspects actual Word namespaces, comments, revisions, properties and relationship links", async () => {
   const zip = new JSZip();
   zip.file(
