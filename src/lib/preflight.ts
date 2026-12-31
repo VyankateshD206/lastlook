@@ -68,7 +68,7 @@ export function preflight(
       "Cross-file contact comparison needs two readable résumés, or a résumé and cover letter. Each field needs one unambiguous applicant value in both files.",
     );
   coverage.push(
-    "Recipient checks use explicit recipient/application phrases, company-specific praise and joining intent in cover letters. Historical employers and ordinary tool mentions are not recipient evidence; aliases and less structured wording need manual review.",
+    "Recipient checks use explicit recipient/application phrases and joining intent across readable files; company-specific praise is checked in cover letters. Historical employers and ordinary tool mentions are not recipient evidence; aliases and less structured wording need manual review.",
     "Figure/appendix checks cover extracted captions and headings in files marked Other document. Image-only captions and references to separate attachments need manual review.",
     "Link checks are local syntax and annotation checks. Remote availability, eligibility and document authenticity are not verified.",
   );

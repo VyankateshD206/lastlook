@@ -147,7 +147,7 @@ export function review(docs: Doc[], expected: Expectations): Finding[] {
         });
       const placeholders = [
         ...page.matchAll(
-          /\[(?:your|company|hiring manager|insert|full|recipient|name|date|email|address|position|organization)[^\]\n]{0,65}\]|<(?:your|company|hiring manager|insert|full|recipient|name|date|email|address|position|organization)[^>\n]{0,65}>|\{\{[^}\n]{1,65}\}\}|\b(?:TBD|Lorem ipsum|X{4,})\b|\bTODO\b(?!\s+(?:app|application|list|project)\b)/gi,
+          /\[(?:your|company|hiring manager|job title|insert|full|recipient|name|date|email|address|position|organization)[^\]\n]{0,65}\]|<(?:your|company|hiring manager|job title|insert|full|recipient|name|date|email|address|position|organization)[^>\n]{0,65}>|\{\{[^}\n]{1,65}\}\}|\b(?:TBD|Lorem ipsum|X{4,})\b|\bTODO\b(?!\s+(?:app|application|list|project)\b)/gi,
         ),
       ];
       for (const match of placeholders

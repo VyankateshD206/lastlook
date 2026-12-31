@@ -63,3 +63,64 @@ it("checks size independently from content and missing types", () => {
 });
 it("counts unicode words and treats contractions consistently", () =>
   expect(wordCount("I'm ready. नमस्ते दुनिया")).toBe(4));
+it("does not carry a prohibition into separate instructions", () => {
+  expect(
+    suggestRules("Resume\nDo not include a transcript").map((r) => [
+      r.kind,
+      r.target,
+    ]),
+  ).toEqual([
+    ["manual", "all"],
+    ["excluded", "transcript"],
+  ]);
+  expect(
+    suggestRules("Do not include a transcript, include a resume").map((r) => [
+      r.kind,
+      r.target,
+    ]),
+  ).toEqual([
+    ["excluded", "transcript"],
+    ["required", "resume"],
+  ]);
+});
+it("treats a prohibited attachment as excluded and optional language as manual", () => {
+  const rules = suggestRules(
+    "Do not include a transcript. Transcript is not required.",
+  );
+  expect(rules.map((r) => r.kind)).toEqual(["excluded", "manual"]);
+  const applied = { ...rules[0], confirmed: true };
+  expect(checkRule(applied, []).status).toBe("pass");
+  expect(checkRule(applied, [{ ...doc, role: "transcript" }]).status).toBe(
+    "attention",
+  );
+});
+it.each([
+  "Resume: maximum 1 page, cover letter: maximum 2 pages.",
+  "Resume maximum 1 page and cover letter maximum 2 pages.",
+  "Resume: maximum 1 page; Cover letter: maximum 2 pages.",
+])("keeps separate limits scoped to their documents: %s", (text) => {
+  expect(suggestRules(text).map((r) => [r.kind, r.target, r.limit])).toEqual([
+    ["pages", "resume", 1],
+    ["pages", "cover-letter", 2],
+  ]);
+});
+it("understands suffix word limits and shared limits without including unrelated files", () => {
+  expect(
+    suggestRules("Cover letter: 250 words or fewer.").map((r) => [
+      r.kind,
+      r.target,
+      r.limit,
+    ]),
+  ).toEqual([["words", "cover-letter", 250]]);
+  expect(
+    suggestRules("Resume and cover letter: maximum 2 MB.").map((r) => r.target),
+  ).toEqual(["resume", "cover-letter"]);
+  expect(
+    suggestRules("Submit a resume but do not include a transcript.").map(
+      (r) => [r.kind, r.target],
+    ),
+  ).toEqual([
+    ["required", "resume"],
+    ["excluded", "transcript"],
+  ]);
+});

@@ -8,6 +8,7 @@ import {
 import { roles, type Doc, type Role } from "../lib/review";
 const kinds: Record<RuleKind, string> = {
   required: "Required document",
+  excluded: "Excluded document",
   words: "Maximum words",
   pages: "Maximum PDF pages",
   size: "Maximum size (MB)",
@@ -16,6 +17,7 @@ const kinds: Record<RuleKind, string> = {
 function title(rule: Rule) {
   const target = rule.target === "all" ? "Each document" : roles[rule.target];
   if (rule.kind === "required") return `${target} included`;
+  if (rule.kind === "excluded") return `${target} not included`;
   if (rule.kind === "manual") return rule.source;
   return `${target}: up to ${rule.limit} ${rule.kind === "size" ? "MB" : rule.kind === "pages" ? "PDF pages" : "words"}`;
 }
@@ -247,7 +249,9 @@ export default function RequirementsReview({
                             </select>
                           </label>
                         )}
-                        {!["manual", "required"].includes(r.kind) && (
+                        {!["manual", "required", "excluded"].includes(
+                          r.kind,
+                        ) && (
                           <label>
                             Limit
                             <input

@@ -229,11 +229,13 @@ cases.push(
     docs: [make(clean + "\nBuilt a Todo app in React")],
     expectedCodes: [],
   },
-  ...["[Hiring Manager]", "<Company Name>", "XXXX"].map((token) => ({
-    name: `Template token ${token}`,
-    docs: [make(clean + "\n" + token)],
-    expectedCodes: ["placeholder"],
-  })),
+  ...["[Hiring Manager]", "[Job Title]", "<Company Name>", "XXXX"].map(
+    (token) => ({
+      name: `Template token ${token}`,
+      docs: [make(clean + "\n" + token)],
+      expectedCodes: ["placeholder"],
+    }),
+  ),
   {
     name: "Surname-first comma record",
     docs: [make("RAO, Asha")],
@@ -274,6 +276,30 @@ cases.push(
     ],
     expectations: { ...expected, required: [], organization: "Google" },
     expectedCodes: ["recipient-leak"],
+  },
+);
+cases.push(
+  {
+    name: "Joining intent in generic document despite target presence",
+    docs: [
+      make(clean + "\nI want to join Microsoft. I found this through Google.", {
+        role: "other",
+      }),
+    ],
+    expectations: { ...expected, required: [], organization: "Google" },
+    expectedCodes: ["recipient-leak"],
+  },
+  {
+    name: "Different labeled roll numbers across document types",
+    docs: [
+      make(clean + "\nRoll number: B23CS1003"),
+      make(clean + "\nRoll No.: B23CS1004", {
+        id: "b",
+        hash: "b",
+        role: "transcript",
+      }),
+    ],
+    expectedCodes: ["cross-roll"],
   },
 );
 let tp = 0,

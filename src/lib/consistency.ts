@@ -27,7 +27,7 @@ const months = [
 ];
 function facts(
   doc: Doc,
-  kind: "gpa" | "graduation" | "email" | "phone",
+  kind: "gpa" | "graduation" | "email" | "phone" | "roll",
 ): Fact[] {
   if (kind === "email" || kind === "phone")
     return contactCandidates(doc, kind).map((f) => ({ ...f, docId: doc.id }));
@@ -35,7 +35,8 @@ function facts(
   let limited = false;
   doc.pages.forEach((page, i) => {
     if (limited) return;
-    const patterns: Record<"gpa" | "graduation", RegExp> = {
+    const patterns: Record<"gpa" | "graduation" | "roll", RegExp> = {
+      roll: /\b(?:roll\s*(?:number|no\.?)|student\s*(?:id|number)|enrol(?:l)?ment\s*(?:id|number|no\.?))\s*[:#=\-]?\s*([A-Z0-9][A-Z0-9\/-]{2,30})\b/gi,
       gpa: /\b(?:(?:cumulative|overall)\s+)?(?:CGPA|GPA|CPI|(?:cumulative\s+)?grade\s+point\s+average)\s*[:=\-]?\s*(\d{1,2}(?:\.\d{1,3})?)(?:\s*(?:\/|out of)\s*(\d{1,2}(?:\.\d+)?))?\b|\b(\d{1,2}\.\d{1,3})\s*(?:\/\s*(\d{1,2}(?:\.\d+)?))?\s*(?:CGPA|GPA|CPI|(?:cumulative\s+)?grade\s+point\s+average)\b/gi,
       graduation:
         /\b(?:expected\s+)?(?:graduation(?:\s+date)?|graduating|graduated|degree\s+(?:conferred|awarded)|completion\s+date)\s*[:\-]?\s*(?:in\s+)?((?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+)?20\d{2})\b/gi,
@@ -63,6 +64,9 @@ function facts(
         value = m[1].match(/20\d{2}/)![0];
         const monthIndex = months.indexOf(m[1].slice(0, 3).toLowerCase());
         month = monthIndex >= 0 ? monthIndex + 1 : undefined;
+      } else if (kind === "roll") {
+        if (!/\d/.test(m[1])) continue;
+        value = m[1].toUpperCase();
       }
       out.push({
         docId: doc.id,
@@ -193,9 +197,40 @@ export function consistency(docs: Doc[], expected: Expectations) {
     coverage.push(
       "GPA and graduation comparisons require two readable résumés, or a résumé and transcript, with explicit labels. Unlabeled dates and multiple candidate values are not compared.",
     );
+  // Explicit student identifiers can occur in any pair of document types.
+  for (let i = 0; i < readable.length; i++)
+    for (let j = i + 1; j < readable.length; j++) {
+      const a = facts(readable[i], "roll"),
+        b = facts(readable[j], "roll");
+      if (!a.length || !b.length) continue;
+      if (a.length !== 1 || b.length !== 1) {
+        coverage.push(
+          `Roll / student number: ${readable[i].name} ↔ ${readable[j].name}: multiple labeled identifiers need manual review.`,
+        );
+        continue;
+      }
+      if (a[0].value !== b[0].value)
+        addPair(
+          "cross-roll",
+          "Roll / student number differs across documents",
+          `The labeled student identifiers differ: “${a[0].label}” and “${b[0].label}”. Different institutions or programs may use different identifiers; compare the source excerpts.`,
+          a[0],
+          b[0],
+        );
+      else
+        passed.push(
+          `Roll / student number agrees: ${readable[i].name} and ${readable[j].name} (labeled value only).`,
+        );
+    }
   for (const doc of readable) {
-    if (doc.role === "cover-letter" && expected.organization.trim())
-      findings.push(...recipientChecks(doc, expected.organization));
+    if (expected.organization.trim())
+      findings.push(
+        ...recipientChecks(
+          doc,
+          expected.organization,
+          doc.role === "cover-letter",
+        ),
+      );
     if (doc.role !== "other") continue;
     const definitions = new Set<string>();
     const referencePattern =

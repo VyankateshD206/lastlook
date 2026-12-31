@@ -27,6 +27,7 @@ describe("document preflight", () => {
   });
   it.each([
     "[Hiring Manager]",
+    "[Job Title]",
     "<Company Name>",
     "XXXX",
     "TODO: replace this paragraph",

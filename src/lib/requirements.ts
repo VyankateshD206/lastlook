@@ -1,6 +1,7 @@
 import type { Doc, Role } from "./review";
 import { roles } from "./review";
-export type RuleKind = "required" | "words" | "pages" | "size" | "manual";
+export type RuleKind =
+  "required" | "excluded" | "words" | "pages" | "size" | "manual";
 export type Rule = {
   id: string;
   kind: RuleKind;
@@ -36,34 +37,89 @@ export function suggestRules(text: string): Rule[] {
       confirmed: false,
       done: false,
     });
-  for (const line of text
-    .split(/\n|(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean)) {
+  // Split only at clear document-clause boundaries. A list such as
+  // “Submit a resume and cover letter” remains one shared instruction.
+  const clauses = text.split(/\n|(?<=[.!?])\s+|;\s*/).flatMap((line) => {
+    const parts = line.split(
+      /(?:,\s*|\s+(?:and|but|while|whereas)\s+)(?=(?:(?:a|the|your)\s+)?(?:r[eé]sum[eé]|cv\b|cover[ -]?letter|transcript)\s*(?::|must|should|is|maximum|max\b|up to|at most|no more|not|\d))|(?:,\s*|\s+(?:and|but|while|whereas)\s+)(?=(?:do not|don't|never|omit|exclude|submit|attach|include|provide)\b)/i,
+    );
+    // Rejoin a bare list only within this original sentence, never across
+    // separate instructions or into a new positive/negative command.
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (
+        /^\s*(?:(?:a|the|your)\s+)?(?:r[eé]sum[eé]|cv|cover[ -]?letter|transcript)(?:\s*(?:,|and|or)\s*(?:r[eé]sum[eé]|cv|cover[ -]?letter|transcript))*\s*$/i.test(
+          parts[i],
+        ) &&
+        /^(?:(?:a|the|your)\s+)?(?:r[eé]sum[eé]|cv\b|cover[ -]?letter|transcript)/i.test(
+          parts[i + 1],
+        )
+      ) {
+        parts.splice(i, 2, parts[i] + " and " + parts[i + 1]);
+        i--;
+      }
+    }
+    return parts;
+  });
+  for (const line of clauses.map((s) => s.trim()).filter(Boolean)) {
     let recognized = false;
     const mentioned: Role[] = [];
     if (/\br[eé]sum[eé]|\bcv\b/i.test(line)) mentioned.push("resume");
     if (/cover[ -]?letter/i.test(line)) mentioned.push("cover-letter");
     if (/transcript/i.test(line)) mentioned.push("transcript");
-    if (/\b(?:attach|submit|include|provide|required)\b/i.test(line))
+    const optional =
+      /\b(?:not required|optional|need not|no need to|not necessary)\b/i.test(
+        line,
+      );
+    const excluded =
+      /\b(?:(?:do not|don't|must not|should not|never)\s+(?:include|attach|submit|provide)|omit|exclude)\b/i.test(
+        line,
+      );
+    const limits = [
+      ...line.matchAll(
+        /(?:max(?:imum)?|at most|up to|no more than|not exceed|limit(?:ed)? to)[^\d\n]{0,25}(\d+(?:\.\d+)?)\s*(MB|KB|words?|pages?)\b|\b(\d+(?:\.\d+)?)\s*(MB|KB|words?|pages?)\s+(?:or fewer|or less|at most|maximum|max)\b/gi,
+      ),
+    ];
+    // Negation/alternatives we cannot scope are manual, never required.
+    const uncertain =
+      optional ||
+      /\b(?:unless|except|either|may|if)\b/i.test(line) ||
+      (!excluded &&
+        /\b(?:not|don't|never|without)\b/i.test(line) &&
+        !/not exceed/i.test(line)) ||
+      (mentioned.length > 1 && limits.length > 1);
+    if (uncertain) {
+      add("manual", "all", 0, line);
+      continue;
+    }
+    if (
+      excluded ||
+      /\b(?:attach|submit|include|provide|required)\b/i.test(line)
+    )
       for (const role of mentioned) {
-        add("required", role, 0, line);
+        add(excluded ? "excluded" : "required", role, 0, line);
         recognized = true;
       }
-    for (const m of line.matchAll(
-      /(?:max(?:imum)?|at most|up to|no more than|not exceed|limit(?:ed)? to)[^\d\n]{0,25}(\d+(?:\.\d+)?)\s*(MB|KB|words?|pages?)\b/gi,
-    )) {
-      const unit = m[2].toLowerCase();
-      const kind = unit.startsWith("word")
-        ? "words"
-        : unit.startsWith("page")
-          ? "pages"
-          : "size";
-      const target = mentioned.length === 1 ? mentioned[0] : "all";
-      add(kind, target, Number(m[1]) / (unit === "kb" ? 1024 : 1), line);
-      recognized = true;
-    }
-    // Unsupported wording remains visible as a manual requirement instead of being guessed.
+    if (!excluded)
+      for (const m of limits) {
+        const unit = (m[2] || m[4]).toLowerCase();
+        const kind = unit.startsWith("word")
+          ? "words"
+          : unit.startsWith("page")
+            ? "pages"
+            : "size";
+        // Shared limits apply only to the explicitly listed document types.
+        const targets: Rule["target"][] = mentioned.length
+          ? mentioned
+          : ["all"];
+        for (const target of targets)
+          add(
+            kind,
+            target,
+            Number(m[1] || m[3]) / (unit === "kb" ? 1024 : 1),
+            line,
+          );
+        recognized = true;
+      }
     if (!recognized) add("manual", "all", 0, line);
   }
   return out.slice(0, 30);
@@ -83,6 +139,13 @@ export function checkRule(rule: Rule, docs: Doc[]): RuleResult {
     };
   const files =
     rule.target === "all" ? docs : docs.filter((d) => d.role === rule.target);
+  if (rule.kind === "excluded")
+    return {
+      status: files.length ? "attention" : "pass",
+      detail: files.length
+        ? `${files.length} excluded file(s) assigned as ${rule.target === "all" ? "documents" : roles[rule.target]}. Remove them or review the instruction.`
+        : `No ${rule.target === "all" ? "documents" : roles[rule.target]} attached, as instructed. Presence check only.`,
+    };
   if (rule.kind === "required")
     return files.length
       ? {

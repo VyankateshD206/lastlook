@@ -3,6 +3,7 @@ import { normalize, type Doc, type Finding } from "./review.ts";
 export function recipientChecks(
   doc: Doc,
   target: string,
+  includePraise = true,
 ): Omit<Finding, "id">[] {
   const findings: Omit<Finding, "id">[] = [];
   const seen = new Set<string>();
@@ -41,8 +42,10 @@ export function recipientChecks(
     },
   ];
   doc.pages.forEach((page, i) => {
+    if (findings.length >= 32) return;
     for (const { kind, pattern } of patterns)
       for (const m of page.matchAll(pattern)) {
+        if (kind === "praise" && !includePraise) continue;
         const candidate = (m[1] || m[2]).trim().replace(/[.,]+$/, "");
         const key = normalize(candidate);
         if (

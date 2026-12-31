@@ -12,6 +12,44 @@ const doc = (id: string, role: Doc["role"], text: string): Doc => ({
 });
 const codes = (docs: Doc[]) =>
   consistency(docs, defaults).findings.map((f) => f.code);
+it("checks explicit joining intent in a generic file even when the target also appears", () => {
+  const result = consistency(
+    [
+      doc(
+        "letter",
+        "other",
+        "I want to join Microsoft. I found this through Google.",
+      ),
+    ],
+    { ...defaults, organization: "Google" },
+  );
+  expect(result.findings.map((f) => f.code)).toEqual(["recipient-leak"]);
+  expect(result.findings[0].quote).toContain("I want to join Microsoft");
+});
+it("compares explicit roll numbers across arbitrary document types with both excerpts", () => {
+  const result = consistency(
+    [
+      doc("a", "other", "Roll number: B23CS1003"),
+      doc("b", "transcript", "Roll No.: B23CS1004"),
+    ],
+    defaults,
+  );
+  expect(result.findings.map((f) => f.code)).toEqual(["cross-roll"]);
+  expect(result.findings[0].quote).toContain("B23CS1003");
+  expect(result.findings[0].related?.[0].quote).toContain("B23CS1004");
+  expect(
+    codes([
+      doc("a", "resume", "Roll number: B23CS1003"),
+      doc("b", "transcript", "Student ID: b23cs1003"),
+    ]),
+  ).toEqual([]);
+  expect(
+    codes([
+      doc("a", "other", "Roll number: A123\nRoll number: B456"),
+      doc("b", "other", "Roll number: C789"),
+    ]),
+  ).toEqual([]);
+});
 it.each([
   ["CPI: 9.1", "CPI: 8.1"],
   ["Cumulative Grade Point Average: 8.10", "CGPA 9.10"],
