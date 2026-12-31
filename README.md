@@ -63,3 +63,11 @@ The repository contains its own Git history on `codex/lastlook`. The parent work
 ## Demo outline
 
 Start with “College/University division.” Explain the wrong-attachment problem, load the example PDFs, run review, inspect a source, acknowledge a finding, export the report, load corrected files and rerun. Explain local parsing and evidence-backed rules, and disclose the use of AI coding assistance. Do not describe synthetic examples as real user outcomes.
+
+## Source similarity and AI-assisted writing review
+
+Paste a reference passage in **Source similarity & writing review** to compare it with the readable text in your uploaded documents. The comparison finds exact normalized matches of at least eight words and shows document and source passages. The percentage is the fraction of extracted document words covered by matching windows, counted once; it is not a plagiarism or originality score. Matching quotations and citations are not excluded. No web search, private corpus or paraphrase detection is performed. A separate JSON export records this scope and the findings.
+
+Writing review flags explicit phrases such as “As an AI language model” with context. It does not estimate AI authorship, and no absence of signals establishes human authorship. For résumé bullets and short or unconventional writing, authorship inference is especially unreliable. References and results stay in tab memory and reset when documents are changed.
+
+If a local reader fails to load, keep `npm run dev -- --port 5173` running and reload the browser. Vite prebundles the document libraries and PDF.js is loaded with the app rather than through a deferred reader import. Files are not retained after a reload; add them again.

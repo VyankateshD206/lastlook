@@ -38,3 +38,11 @@ test('keyboard dialog, accessibility and small-screen layout',async ({page}) => 
 });
 
 test('review findings meet accessibility checks and requirements remain editable',async ({page})=>{ await page.goto('/'); await page.getByRole('button',{name:'Try an example'}).click(); await expect(page.getByText('Synthetic example loaded.',{exact:false})).toBeVisible(); await page.getByRole('button',{name:'Review my documents'}).click(); const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze(); expect(result.violations).toEqual([]); await page.getByRole('button',{name:'New review'}).click(); await page.getByRole('button',{name:'Clear and start fresh'}).click(); await expect(page.getByRole('heading',{name:'Your second pair of eyes.'})).toBeVisible(); });
+
+test('local source comparison shows evidence, exports scope, and invalidates when reference changes',async ({page})=>{
+ await page.goto('/'); await page.getByLabel('Choose documents',{exact:true}).setInputFiles({name:'essay.txt',mimeType:'text/plain',buffer:Buffer.from('These eight words form a complete matching sentence today. As an AI language model, this is a demonstration quote.')});
+ await page.getByLabel('Reference text',{exact:true}).fill('These eight words form a complete matching sentence today.'); await page.getByRole('button',{name:'Compare sources & review writing'}).click();
+ await expect(page.getByText('AI authorship: not determined.',{exact:true})).toBeVisible();await page.getByText('matching passage (up to 30 displayed)',{exact:false}).click();await expect(page.getByText('These eight words form a complete matching sentence today',{exact:true})).toHaveCount(2);
+ const report=page.waitForEvent('download');await page.getByRole('button',{name:'Export comparison',exact:true}).click();expect((await report).suggestedFilename()).toBe('lastlook-source-comparison.json');
+ await page.getByLabel('Reference text',{exact:true}).fill('Different reference text');await expect(page.getByRole('button',{name:'Export comparison',exact:true})).not.toBeVisible();
+});
