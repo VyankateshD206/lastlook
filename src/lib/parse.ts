@@ -12,7 +12,7 @@ export async function parseFile(file: File): Promise<Doc> {
       const pdfjs = await import('pdfjs-dist');
       const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
       pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-      const task = pdfjs.getDocument({ data: buffer, isEvalSupported: false, useSystemFonts: true });
+      const task = pdfjs.getDocument({ data: buffer, useSystemFonts: true });
       task.onPassword = () => { void task.destroy(); };
       const pdf = await task.promise;
       try {
@@ -22,7 +22,7 @@ export async function parseFile(file: File): Promise<Doc> {
           doc.pages.push(content.items.map(item => 'str' in item ? item.str + (item.hasEOL ? '\n' : ' ') : '').join(''));
           page.cleanup();
         }
-      } finally { await pdf.destroy(); }
+      } finally { await task.destroy(); }
     } else if (extension === 'docx') {
       const { default: JSZip } = await import('jszip');
       const zip = await JSZip.loadAsync(buffer);
