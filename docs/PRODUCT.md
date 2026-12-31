@@ -1,6 +1,6 @@
 # LastLook
 
-One final document review before an application is submitted. The core workflow is add files, set expected details, run deterministic checks, inspect evidence, replace incorrect files, and export a review report.
+One final document review before an application is submitted. The workflow is choose an optional student preset, add files, set target details, apply editable requirements, run one pre-flight review, inspect evidence, replace incorrect files, and export a report or renamed submission bundle. Cross-document checks compare explicit GPA/graduation/contact fields; Word revision/property and link hygiene checks complement them. Similarity and AI-writing review are intentionally excluded.
 
 The product is a browser-local app. It does not require an account, API key, cloud model, database or institution integration. Supported inputs are PDF, DOCX and plain text. Scanned PDF pages can use local English/Hindi OCR after the user reviews the recognized text. Unsupported, encrypted or unreadable content must require review, never silently appear clean.
 

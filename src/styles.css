@@ -736,7 +736,8 @@ select {
   border-radius: 3px;
   background: #e8ede9;
   margin-left: 4px;
-  font-size: 10px;
+  font-size: 12px;
+  color: #43584a;
 }
 .findings-list {
   border: 1px solid var(--border);
@@ -1836,4 +1837,202 @@ select {
   .pdf-evidence-caption p {
     font-size: 12px;
   }
+}
+
+.preset-picker {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 1fr);
+  align-items: center;
+  gap: 12px 24px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+}
+.preset-picker label {
+  font-weight: 700;
+  font-size: 16px;
+}
+.preset-picker select {
+  padding: 10px 32px 10px 12px;
+  min-height: 44px;
+  width: 100%;
+  font-size: 14px;
+}
+.preset-picker p {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.checklist-setup {
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+}
+.checklist-setup > summary {
+  padding: 18px 24px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+}
+.checklist-setup > summary span {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 14px;
+  margin-left: 12px;
+}
+.checklist-setup .requirements-panel {
+  margin-top: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 9px 9px;
+}
+.workspace-fields > .review-action {
+  margin: 24px 0 0;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+}
+.workspace-fields > .review-action > span {
+  font-size: 14px;
+}
+.report-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin: 18px 0;
+  background: white;
+}
+.report-tiers > span {
+  flex: 1;
+  padding: 16px 20px;
+  min-width: 100px;
+  font-size: 14px;
+}
+.report-tiers strong {
+  font-size: 22px;
+  display: block;
+  color: var(--green);
+}
+.report-coverage,
+.submission-bundle {
+  padding: 18px 24px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin: 18px 0;
+  background: white;
+}
+.report-coverage summary,
+.submission-bundle summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+}
+.report-coverage h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+.report-coverage ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.report-coverage li,
+.report-coverage p,
+.submission-bundle p {
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.submission-bundle ul {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+}
+.submission-bundle li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.submission-bundle li strong {
+  font-weight: 600;
+}
+.submission-bundle .button {
+  margin-top: 14px;
+}
+.bundle-option {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.bundle-option input {
+  margin-top: 5px;
+  accent-color: var(--green);
+}
+.cross-evidence {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+.cross-evidence > div {
+  background: #f7faf8;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  min-width: 0;
+}
+.cross-evidence .text-button {
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.cross-evidence blockquote {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.filter-bar > div {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .preset-picker {
+    grid-template-columns: 1fr;
+    padding: 18px 20px;
+    gap: 12px;
+  }
+  .cross-evidence {
+    grid-template-columns: 1fr;
+  }
+  .report-tiers > span {
+    padding: 14px 12px;
+  }
+  .report-coverage,
+  .submission-bundle {
+    padding: 16px 20px;
+  }
+  .checklist-setup > summary {
+    padding: 18px 20px;
+  }
+}
+.report-tiers > span:first-child strong {
+  color: #a44734;
+}
+.report-tiers > span:nth-child(2) strong {
+  color: #8a621b;
 }

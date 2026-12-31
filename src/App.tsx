@@ -1,8 +1,15 @@
 import PdfEvidence from "./components/PdfEvidence";
 import { applyReviewedOcr } from "./lib/ocr-policy";
 import OcrReview from "./components/OcrReview";
-import RequirementsReview from "./components/RequirementsReview";
-import { useRef, useState } from "react";
+import RequirementsReview, {
+  type Checklist,
+} from "./components/RequirementsReview";
+import SubmissionBundle from "./components/SubmissionBundle";
+import { documentJob } from "./lib/document-client";
+import { presets } from "./lib/presets";
+import { suggestRules, checkRule } from "./lib/requirements";
+import type { Preflight } from "./lib/preflight";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Check,
@@ -28,7 +35,6 @@ import {
 } from "lucide-react";
 import { parseFile } from "./lib/parse";
 import {
-  review,
   defaults,
   roles,
   reportText,
@@ -61,7 +67,16 @@ function saveFile(
 }
 export default function App() {
   const [docs, setDocs] = useState<Doc[]>([]);
-  const [reviewNonce, setReviewNonce] = useState(0);
+  const [checklist, setChecklist] = useState<Checklist>({
+    instructions: "",
+    rules: [],
+  });
+  const [preset, setPreset] = useState("");
+  const [checklistExpanded, setChecklistExpanded] = useState(true);
+  const [extras, setExtras] = useState<Pick<Preflight, "passed" | "coverage">>({
+    passed: [],
+    coverage: [],
+  });
   const [expected, setExpected] = useState<Expectations>({ ...defaults });
   const [findings, setFindings] = useState<Finding[] | null>(null);
   const [ack, setAck] = useState<string[]>([]);
@@ -78,7 +93,14 @@ export default function App() {
   const [ocrDoc, setOcrDoc] = useState<Doc | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    setChecklist((current) => ({
+      ...current,
+      rules: current.rules.map((rule) => ({ ...rule, done: false })),
+    }));
+  }, [docs]);
   function invalidate() {
+    setExtras({ passed: [], coverage: [] });
     setFindings(null);
     setAck([]);
     setFilter("all");
@@ -152,7 +174,7 @@ export default function App() {
       setBusy(false);
     }
   }
-  function run() {
+  async function run() {
     if (
       expected.email.trim() &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(expected.email.trim())
@@ -162,10 +184,25 @@ export default function App() {
       );
       return;
     }
-    const f = review(docs, expected);
-    setFindings(f);
-    setAck([]);
-    setFilter("all");
+    setBusy(true);
+    setNotice("");
+    try {
+      invalidate();
+      const result = await documentJob<Preflight>("review", {
+        docs,
+        expected,
+        rules: checklist.rules,
+      });
+      setFindings(result.findings);
+      setExtras({ passed: result.passed, coverage: result.coverage });
+      setAck([]);
+      setFilter("all");
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Review could not complete.");
+      return;
+    } finally {
+      setBusy(false);
+    }
     setTimeout(
       () =>
         resultsRef.current?.scrollIntoView({
@@ -181,7 +218,11 @@ export default function App() {
   const visible = (findings || []).filter(
     (f) =>
       filter === "all" ||
-      (filter === "acknowledged" ? ack.includes(f.id) : !ack.includes(f.id)),
+      (filter === "acknowledged"
+        ? ack.includes(f.id)
+        : filter === "attention" || filter === "review"
+          ? f.severity === filter
+          : !ack.includes(f.id)),
   );
   function evidence(f?: Finding, d?: Doc) {
     setSelected(f || null);
@@ -200,6 +241,13 @@ export default function App() {
             product: "LastLook",
             generatedAt: new Date().toISOString(),
             expectations: expected,
+            preset: presets.find((p) => p.id === preset)?.label || "Custom",
+            checklist: {
+              ...checklist,
+              results: checklist.rules.map((r) => checkRule(r, docs)),
+            },
+            passed: extras.passed,
+            coverageNotes: extras.coverage,
             files: docs.map(({ pages, ...d }) => ({
               ...d,
               sections: pages.length,
@@ -217,11 +265,75 @@ export default function App() {
         "lastlook-review.json",
         "application/json",
       );
-    else
-      saveFile(
-        reportText(docs, expected, findings, ack),
-        "lastlook-review.txt",
+    else saveFile(fullReport(), "lastlook-review.txt");
+  }
+  function fullReport() {
+    return (
+      reportText(docs, expected, findings || [], ack) +
+      "\n\nPassed checks\n" +
+      extras.passed.join("\n") +
+      "\n\nCoverage\n" +
+      extras.coverage.join("\n") +
+      "\n\nApplication checklist\n" +
+      checklist.rules
+        .map((r) => `${r.source}: ${checkRule(r, docs).detail}`)
+        .join("\n")
+    );
+  }
+  async function exportBundle(cleanProperties: boolean) {
+    if (!findings || busy) return;
+    setBusy(true);
+    setNotice("Preparing your submission bundle…");
+    try {
+      const files = docs.map((doc) => ({
+        doc,
+        file: originals.current.get(doc.id)!,
+      }));
+      if (files.some((f) => !f.file))
+        throw Error(
+          "An original file is no longer available. Add it again before exporting.",
+        );
+      const blob = await documentJob<Blob>(
+        "bundle",
+        {
+          files,
+          name: expected.name,
+          cleanProperties,
+          report: fullReport(),
+          checklist: {
+            ...checklist,
+            results: checklist.rules.map((r) => checkRule(r, docs)),
+          },
+        },
+        setNotice,
       );
+      saveFile(blob, "lastlook-submission.zip");
+      setNotice(
+        "Submission ZIP prepared. Read the bundle manifest before submitting copied files.",
+      );
+    } catch (e) {
+      setNotice(
+        e instanceof Error ? e.message : "The bundle could not be prepared.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  function applyPreset(id: string) {
+    const next = presets.find((p) => p.id === id);
+    if (!next) return;
+    setPreset(id);
+    setChecklistExpanded(true);
+    setExpected((current) => ({
+      ...current,
+      required: next.required,
+      organization: id === "course" ? "" : current.organization,
+    }));
+    setChecklist({
+      instructions: next.instructions,
+      rules: suggestRules(next.instructions),
+    });
+    invalidate();
   }
   const ocrFile = ocrDoc ? originals.current.get(ocrDoc.id) : undefined;
   return (
@@ -296,8 +408,8 @@ export default function App() {
             <div>
               <strong>The right files. The right details.</strong>
               <span>
-                Catch mismatched contact details, unfinished placeholders and
-                missing attachments.
+                Compare details across files. Catch unfinished text and missing
+                attachments before you submit.
               </span>
             </div>
             <span className="strip-tag">No sign-up needed</span>
@@ -315,6 +427,29 @@ export default function App() {
           )}
           <fieldset className="workspace-fields" disabled={busy}>
             <legend className="sr-only">Document review inputs</legend>
+            <div className="preset-picker">
+              <label htmlFor="submission-preset">
+                Start with a student preset
+              </label>
+              <select
+                id="submission-preset"
+                value={preset}
+                onChange={(e) => applyPreset(e.target.value)}
+              >
+                <option value="" disabled>
+                  Custom setup
+                </option>
+                {presets.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+              <p>
+                Starting points only. Review your actual instructions; presets
+                do not establish eligibility.
+              </p>
+            </div>
             <div className="work-grid">
               <section
                 className="panel documents-panel"
@@ -464,7 +599,7 @@ export default function App() {
               >
                 <div className="section-heading">
                   <div>
-                    <h2 id="details-title">What should we look for?</h2>
+                    <h2 id="details-title">Target details</h2>
                     <p>Optional details make the checks more useful.</p>
                   </div>
                 </div>
@@ -504,25 +639,30 @@ export default function App() {
                 <div className="required-block">
                   <p className="field-label">Required documents</p>
                   <div className="checkboxes">
-                    {(["resume", "cover-letter", "transcript"] as Role[]).map(
-                      (role) => (
-                        <label key={role}>
-                          <input
-                            type="checkbox"
-                            checked={expected.required.includes(role)}
-                            onChange={(e) =>
-                              updateExpected(
-                                "required",
-                                e.target.checked
-                                  ? [...expected.required, role]
-                                  : expected.required.filter((x) => x !== role),
-                              )
-                            }
-                          />
-                          {roles[role]}
-                        </label>
-                      ),
-                    )}
+                    {(
+                      [
+                        "resume",
+                        "cover-letter",
+                        "transcript",
+                        "other",
+                      ] as Role[]
+                    ).map((role) => (
+                      <label key={role}>
+                        <input
+                          type="checkbox"
+                          checked={expected.required.includes(role)}
+                          onChange={(e) =>
+                            updateExpected(
+                              "required",
+                              e.target.checked
+                                ? [...expected.required, role]
+                                : expected.required.filter((x) => x !== role),
+                            )
+                          }
+                        />
+                        {roles[role]}
+                      </label>
+                    ))}
                   </div>
                 </div>
                 <label className="field inline-field">
@@ -540,25 +680,47 @@ export default function App() {
                     ))}
                   </select>
                 </label>
-                <div className="review-action">
-                  <button
-                    className="button primary"
-                    disabled={!docs.length || busy}
-                    onClick={run}
-                  >
-                    {busy ? (
-                      <LoaderCircle className="spin" {...iconProps} />
-                    ) : (
-                      <SearchCheck {...iconProps} />
-                    )}{" "}
-                    {busy ? "Reading files…" : "Review my documents"}
-                  </button>
-                  <span>
-                    <LockKeyhole size={12} aria-hidden="true" /> Your documents
-                    never leave this browser.
-                  </span>
-                </div>
               </section>
+            </div>
+            <details
+              className="checklist-setup"
+              open={checklistExpanded}
+              onToggle={(e) => setChecklistExpanded(e.currentTarget.open)}
+            >
+              <summary>
+                Application checklist{" "}
+                <span>
+                  {checklist.rules.length
+                    ? `${checklist.rules.length} requirements`
+                    : "Optional"}
+                </span>
+              </summary>
+              <RequirementsReview
+                docs={docs}
+                value={checklist}
+                onChange={(next) => {
+                  setChecklist(next);
+                  invalidate();
+                }}
+              />
+            </details>
+            <div className="review-action">
+              <button
+                className="button primary"
+                disabled={!docs.length || busy}
+                onClick={run}
+              >
+                {busy ? (
+                  <LoaderCircle className="spin" {...iconProps} />
+                ) : (
+                  <SearchCheck {...iconProps} />
+                )}{" "}
+                {busy ? "Processing locally…" : "Review my documents"}
+              </button>
+              <span>
+                <LockKeyhole size={12} aria-hidden="true" /> Your documents
+                never leave this browser.
+              </span>
             </div>
           </fieldset>
           <section
@@ -569,7 +731,7 @@ export default function App() {
           >
             <div className="results-heading">
               <div>
-                <h2 id="results-title">Your review</h2>
+                <h2 id="results-title">Pre-flight report</h2>
                 <p>
                   {findings
                     ? "Check the evidence, make changes, and run a fresh review."
@@ -665,10 +827,59 @@ export default function App() {
                     . Add details above to enable these checks.
                   </p>
                 )}
+                <div
+                  className="report-tiers"
+                  aria-label="Pre-flight check totals"
+                >
+                  <span>
+                    <strong>
+                      {
+                        findings.filter((f) => f.severity === "attention")
+                          .length
+                      }
+                    </strong>{" "}
+                    Blockers
+                  </span>
+                  <span>
+                    <strong>
+                      {findings.filter((f) => f.severity === "review").length}
+                    </strong>{" "}
+                    Warnings
+                  </span>
+                  <span>
+                    <strong>{extras.passed.length}</strong> Passed
+                  </span>
+                </div>
+                <p className="coverage-note">
+                  Blockers are detected issues to address, not a submission
+                  eligibility decision. Warnings require context; passed counts
+                  cover only the listed checks.
+                </p>
+                <details className="report-coverage">
+                  <summary>Passed checks and coverage</summary>
+                  <h3>Passed checks</h3>
+                  <ul>
+                    {extras.passed.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                  <h3>Needs manual review or more information</h3>
+                  <ul>
+                    {extras.coverage.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                  <p>
+                    Acknowledging a finding keeps it in the report and does not
+                    turn it into a passed check.
+                  </p>
+                </details>
                 <div className="filter-bar">
                   <div role="group" aria-label="Filter findings">
                     {[
                       ["all", "All findings"],
+                      ["attention", "Blockers"],
+                      ["review", "Warnings"],
                       ["open", "Open"],
                       ["acknowledged", "Acknowledged"],
                     ].map(([key, label]) => (
@@ -684,7 +895,10 @@ export default function App() {
                             ? findings.length
                             : key === "open"
                               ? openFindings.length
-                              : ack.length}
+                              : key === "attention" || key === "review"
+                                ? findings.filter((f) => f.severity === key)
+                                    .length
+                                : ack.length}
                         </span>
                       </button>
                     ))}
@@ -726,11 +940,37 @@ export default function App() {
                               {ack.includes(f.id)
                                 ? "Acknowledged"
                                 : f.severity === "attention"
-                                  ? "Action needed"
-                                  : "Check this"}
+                                  ? "Blocker"
+                                  : "Warning"}
                             </span>
                           </div>
                           <p>{f.detail}</p>
+                          {!!f.related?.length && (
+                            <div className="cross-evidence">
+                              {[
+                                {
+                                  docId: f.docId!,
+                                  page: f.page || 1,
+                                  quote: f.quote || "",
+                                },
+                                ...f.related,
+                              ].map((item, i) => (
+                                <div key={i}>
+                                  <button
+                                    className="text-button"
+                                    onClick={() => evidence({ ...f, ...item })}
+                                  >
+                                    {
+                                      docs.find((d) => d.id === item.docId)
+                                        ?.name
+                                    }{" "}
+                                    · {item.page}
+                                  </button>
+                                  <blockquote>{item.quote}</blockquote>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                           <div className="finding-footer">
                             <button
                               className="evidence-link"
@@ -764,6 +1004,12 @@ export default function App() {
                     ))
                   )}
                 </div>
+                <SubmissionBundle
+                  docs={docs}
+                  name={expected.name}
+                  busy={busy}
+                  onExport={(clean) => void exportBundle(clean)}
+                />
                 <div className="demo-actions">
                   <span>Using the example?</span>
                   <button
@@ -785,7 +1031,6 @@ export default function App() {
               </>
             )}
           </section>
-          <RequirementsReview key={reviewNonce} docs={docs} />
           <footer className="page-footer">
             <span>
               <ShieldCheck size={15} aria-hidden="true" /> Private by design.
@@ -893,6 +1138,21 @@ export default function App() {
                   types, and your file-size limit. Use the application checklist
                   to check your files against requirements you review and apply.
                 </p>
+                <p>
+                  Compare explicit GPA and graduation fields between a résumé
+                  and transcript, and applicant contact fields between a résumé
+                  and cover letter. Findings show both excerpts. Review
+                  recipient leakage, figure/appendix references, Word comments
+                  and tracked changes, embedded properties, filenames and local
+                  link hygiene in the same report.
+                </p>
+                <p>
+                  Student presets are editable starting points. After review,
+                  export renamed copies and a checklist in a submission ZIP.
+                  Optional property cleanup has limited coverage; it does not
+                  resolve comments or revisions and may invalidate PDF
+                  signatures.
+                </p>
                 <h3>Know the limits</h3>
                 <p>
                   Use Read scanned text on a PDF to run local English or Hindi
@@ -923,7 +1183,8 @@ export default function App() {
                   onClick={() => {
                     originals.current.clear();
                     setDocs([]);
-                    setReviewNonce((n) => n + 1);
+                    setChecklist({ instructions: "", rules: [] });
+                    setPreset("");
                     setExpected({ ...defaults });
                     invalidate();
                     setNotice("");
@@ -974,8 +1235,8 @@ export default function App() {
                   )
                 ) : (
                   <p>
-                    This finding comes from the required-document list you set
-                    in the workspace.
+                    This finding comes from the requirements or checklist you
+                    set in the workspace. Review the instruction shown above.
                   </p>
                 )}
               </div>

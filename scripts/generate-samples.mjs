@@ -28,6 +28,9 @@ for (const fixed of [false, true])
         ? [
             "Email: alex@example.com",
             "Education: B.Tech. Computer Science, 2027",
+            "GPA: 3.85/4.0",
+            "Expected graduation: May 2027",
+            "Phone: 9876543210",
             "Project: An accessible student resource directory.",
             "Skills: JavaScript, Python, user research.",
           ]
@@ -35,6 +38,8 @@ for (const fixed of [false, true])
           ? [
               "Email: alex@example.com",
               `Dear ${fixed ? "Northstar Labs" : "[Company Name]"} team,`,
+              `Company: ${fixed ? "Northstar Labs" : "Previous Labs"}`,
+              `Phone: ${fixed ? "9876543210" : "9123456789"}`,
               "I am applying for the summer engineering internship.",
               "I enjoy building reliable tools that help people.",
               "Sincerely, Alex Morgan",
@@ -44,6 +49,8 @@ for (const fixed of [false, true])
               `Email: ${fixed ? "alex@example.com" : "riya@example.com"}`,
               "Programme: B.Tech. Computer Science",
               "Academic year: 2026-2027",
+              `Cumulative GPA: ${fixed ? "3.85" : "3.79"}/4.0`,
+              `Graduation: ${fixed ? "May" : "June"} 2027`,
               "Semester result: Completed",
             ];
     lines.forEach((line, i) =>

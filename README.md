@@ -1,6 +1,6 @@
 # LastLook
 
-A little certainty before you submit. LastLook checks document packs for mismatched personal details, unfinished placeholders, missing required documents, duplicate contents and upload-size limits. It shows source text for every content finding and lets you acknowledge findings without removing them from the report.
+A little certainty before you submit. LastLook checks document packs for mismatched personal details, unfinished placeholders, missing required documents, duplicate contents and upload-size limits. It compares labeled GPA, graduation dates and contact details across files, inspects embedded properties and Word revisions, and shows source text for every content finding and lets you acknowledge findings without removing them from the report.
 
 ## Run
 
@@ -17,20 +17,20 @@ Open the printed local URL. No API keys, accounts or database are needed.
 npm test                  # deterministic review rules
 npm run build             # TypeScript and production assets
 npm run preview           # production preview
-npm run test:browser       # dev server must be running on 127.0.0.1:5173
+npm run test:browser       # server must be running on 127.0.0.1:5173
 ```
 
 Playwright needs its matching Chromium installation (`npx playwright install chromium` if it is not already installed). Browser tests exercise real PDF/DOCX parsing, wrong identity, placeholders, corrupt and textless files, report download, acknowledgements, stale-result invalidation, corrected files, keyboard dialogs, mobile overflow, accessibility and outbound-request detection.
 
 ## Use
 
-1. Add up to 10 PDF, DOCX or UTF-8 TXT files, each at most 20 MB. PDFs support up to 40 pages. Confirm each file's document type.
+1. Optionally choose an Internship / Job, Course Assignment / Lab Report, or Scholarship & Financial Aid preset. These are editable starting points, not program-specific requirements or eligibility checks. Add up to 10 PDF, DOCX or UTF-8 TXT files, each at most 20 MB. PDFs support up to 40 pages. Confirm each file's document type.
 2. Optionally enter your expected full name, contact email and target organization, then select required document types and a file-size limit.
-3. Run the review. Open a finding to inspect its source, correct the original file, remove the old copy and add the corrected copy.
+3. Review and apply the application checklist above the single **Review my documents** action. The unified **Pre-flight report** includes blockers, warnings and an explicit list of passed checks and coverage gaps. Run the review. Open a finding to inspect its source, correct the original file, remove the old copy and add the corrected copy.
 4. Rerun after any changes. Inputs changing clears old results and acknowledgements.
-5. Export a text or JSON report. Reports include expectations, findings and acknowledgements and may contain personal information.
+5. Export a text or JSON report, or a submission ZIP with renamed document copies and a checklist. Reports include expectations, findings and acknowledgements and may contain personal information.
 
-**Try an example** loads three actual, synthetic PDFs: a résumé, a cover letter with a placeholder, and a transcript containing someone else's details. **Load corrected example** replaces them with corrected documents. Both sets use exactly the same parser and checks as uploaded files. `npm run samples` regenerates the PDFs.
+**Try an example** loads three actual, synthetic PDFs: a résumé, a cover letter with a placeholder, and a transcript containing someone else's details. Deliberate GPA, graduation-date and phone discrepancies show both sides of cross-file findings. **Load corrected example** replaces them with corrected documents. Both sets use exactly the same parser and checks as uploaded files. `npm run samples` regenerates the PDFs.
 
 ## Coverage and limits
 
@@ -48,7 +48,10 @@ Original files, extracted text and expectations are processed in the browser and
 
 ## Architecture
 
-- `src/lib/parse.ts`: bounded local parsing via PDF.js, Mammoth and JSZip, binary header checks and SHA-256 exact-duplicate fingerprints.
+- `src/lib/document-client.ts` / `document.worker.ts`: isolated local jobs for extraction, pre-flight rules and ZIP assembly. Each job has a timeout and terminates its worker when done. Job messages are namespaced separately from PDF.js messages.
+- `src/lib/parse-core.ts`: PDF.js, Mammoth and JSZip parsing with binary header checks, SHA-256 exact-duplicate fingerprints, PDF/Word properties, revision and annotation inspection. Limits: 20 MB/file, 40 PDF pages, 50 MB expanded DOCX.
+- `src/lib/consistency.ts` / `preflight.ts`: evidence-backed cross-file comparisons and unified checklist results.
+- `src/lib/bundle.ts`: optional property cleanup and ZIP creation in the local worker. PDF viewing/page rasterization stays on the UI thread; OCR recognition uses Tesseract’s local worker. Memory and device constraints still apply; workers do not make processing unlimited.
 - `src/lib/review.ts`: deterministic rules, evidence locations and text-report export.
 - `src/App.tsx`: review state, input invalidation, accessible Radix dialogs, filtering and report downloads.
 - `scripts/generate-samples.mjs`: reproducible synthetic PDF assets using pdf-lib.
@@ -64,13 +67,13 @@ The repository contains its own Git history on `codex/lastlook`. The parent work
 
 Start with “College/University division.” Explain the wrong-attachment problem, load the example PDFs, run review, inspect a source, acknowledge a finding, export the report, load corrected files and rerun. Explain local parsing and evidence-backed rules, and disclose the use of AI coding assistance. Do not describe synthetic examples as real user outcomes.
 
-If a local reader fails to load, keep `npm run dev -- --port 5173` running and reload the browser. Vite prebundles the document libraries and PDF.js is loaded with the app rather than through a deferred reader import. Files are not retained after a reload; add them again.
+If a local reader fails to load, keep `npm run dev -- --port 5173` running and reload the browser. Vite bundles the local worker and document libraries with the app. If a worker cannot load or times out, the file remains explicitly unchecked. Files are not retained after a reload; add them again.
 
 ## Application requirements checklist
 
 Paste the actual application brief into the checklist panel. Supported explicit wording suggests required document types and maximum word, PDF page and MB/KB size limits. Review the compact suggestions and click **Apply checklist** once. Expand **Edit or view source** only when a rule needs changes; edits require applying the checklist again. Manual items use **Mark complete** and **Undo completion** buttons. Unrecognized lines remain manual items. A passed manual item is your confirmation, not an automated verification. Physical page limits are checked only for PDFs; unreadable text remains unchecked. Rules reevaluate when files change and can be exported with their original instructions and status.
 
-`npm run evaluate` runs 20 hand-authored synthetic regression cases and writes `docs/EVALUATION.md`. This is a reproducible baseline, not measured student impact or independent accuracy validation. The GitHub workflow runs unit tests, evaluation, production build and browser/accessibility tests on pushes and pull requests.
+`npm run evaluate` runs 26 hand-authored synthetic regression cases and writes `docs/EVALUATION.md`. This is a reproducible baseline, not measured student impact or independent accuracy validation. The GitHub workflow runs unit tests, evaluation, production build and browser/accessibility tests on pushes and pull requests.
 
 
 ## On-device OCR
@@ -86,3 +89,21 @@ The worker, WebAssembly cores and traineddata are served from this app. `npm run
 Open a PDF finding to see the original page with page navigation and 75–200% zoom. A uniquely matched excerpt highlights the text lines containing it and scrolls into view. These are approximate line boundaries, not exact character selection. Repeated or missing excerpts receive no highlight. You can hide highlights and expand the extracted text for the current page.
 
 Pages whose text was replaced by reviewed OCR show the original scan alongside the reviewed text, without assigning image coordinates to edited words. Rendering stays in the browser using the original file retained in tab memory; PDFs are not uploaded or modified. DOCX and TXT evidence continues to use extracted text.
+
+## Cross-document consistency and hygiene
+
+The engine compares a résumé to a transcript for explicitly labeled GPA/CGPA and graduation/completion dates, and a résumé to a cover letter for applicant contact email and phone. It requires one unambiguous value in each file, skips incompatible GPA scales, ignores unlabeled dates and limits a year-only date comparison to the year. Different degrees, reporting periods and alternative contacts can explain a warning. Findings show both file excerpts with links to original PDF evidence. A matching value is a passed comparison, not verification against a registrar.
+
+Cover-letter leakage checks explicit recipient lines and application-at/to/with phrases against the target organization; historical employers are not treated as recipients. These checks do not recognize all aliases or every organization mention. Other-document figure/appendix checks look for reference phrases and matching line-start captions/headings in the same extracted document. Image captions, complex layouts and separate attachments remain manual review.
+
+DOCX inspection reads Word comments, insertion/deletion/move revision elements, property XML and hyperlink relationships. PDF inspection reads document Info/XMP and link annotations. Property alerts ask you to review values; ordinary metadata can be intentional. Filename checks flag version/draft/duplicate markers. URL checks identify template/example destinations and malformed targets; a printed PDF URL without a matching annotation is a review warning. No link is visited or probed, and online availability is not checked. Image-only warnings were already supported and remain blocking for unreadable contents until reviewed OCR is applied.
+
+## Submission bundle
+
+After review, expand **Export a submission bundle**. Preview safe filenames such as `Alex_Morgan_Resume.pdf`; repeated document roles receive numeric suffixes. A blank name uses `Applicant`. The ZIP includes renamed copies, the original pre-flight text report, checklist JSON and a per-file manifest. Original uploads stay in memory unchanged.
+
+Property cleanup is optional and off by default. It removes PDF document Info and catalog XMP objects, clears DOCX core/custom properties, and removes Template/Company/Manager app properties. It does not remove comments, accept revisions, strip annotations/attachments, redact visible content, or rewrite a scan with OCR corrections. Rewriting a PDF can invalidate digital signatures; signed files should use original copies. A cleanup failure retains original bytes and records the failure in the manifest. Reports describe uploaded originals; re-upload exported copies for a new review.
+
+Scholarship/financial-aid mode is a local readiness checklist only. It has no GradBuddy integration, financial eligibility assessment or financial advice.
+
+The UI report is capped at 250 findings plus an explicit limit warning; rerun after corrections to expose additional issues. Up to 500 hyperlink targets per file are inspected, with a warning when this bound is reached. Repeated field candidates are bounded and treated as ambiguous rather than producing a guessed comparison. Report excerpts and details are length-bounded for display. These limits, along with file/page/expansion bounds, protect responsiveness rather than claiming unlimited processing.

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Check, ClipboardCheck, Download, Plus, X } from "lucide-react";
 import {
   checkRule,
@@ -20,14 +19,23 @@ function title(rule: Rule) {
   if (rule.kind === "manual") return rule.source;
   return `${target}: up to ${rule.limit} ${rule.kind === "size" ? "MB" : rule.kind === "pages" ? "PDF pages" : "words"}`;
 }
-export default function RequirementsReview({ docs }: { docs: Doc[] }) {
-  const [instructions, setInstructions] = useState("");
-  const [rules, setRules] = useState<Rule[]>([]);
-  useEffect(() => {
-    setRules((current) =>
-      current.map((rule) => (rule.done ? { ...rule, done: false } : rule)),
-    );
-  }, [docs]);
+export type Checklist = { instructions: string; rules: Rule[] };
+export default function RequirementsReview({
+  docs,
+  value,
+  onChange,
+}: {
+  docs: Doc[];
+  value: Checklist;
+  onChange: (next: Checklist) => void;
+}) {
+  const { instructions, rules } = value;
+  function setRules(next: Rule[] | ((current: Rule[]) => Rule[])) {
+    onChange({
+      instructions,
+      rules: typeof next === "function" ? next(rules) : next,
+    });
+  }
   function edit(id: string, patch: Partial<Rule>) {
     setRules((current) =>
       current.map((r) =>
@@ -90,8 +98,7 @@ export default function RequirementsReview({ docs }: { docs: Doc[] }) {
           rows={3}
           placeholder="For example: Submit a resume and cover letter. Cover letter: maximum 250 words. Files must not exceed 2 MB."
           onChange={(e) => {
-            setInstructions(e.target.value);
-            setRules([]);
+            onChange({ instructions: e.target.value, rules: [] });
           }}
         />
         <div className="requirements-actions">
@@ -105,10 +112,11 @@ export default function RequirementsReview({ docs }: { docs: Doc[] }) {
           <button
             className="text-button"
             onClick={() => {
-              setInstructions(
-                "Submit a resume, cover letter and transcript.\nCover letter: maximum 250 words.\nFiles must not exceed 2 MB.\nVerify that your signature is included where requested.",
-              );
-              setRules([]);
+              onChange({
+                instructions:
+                  "Submit a resume, cover letter and transcript.\nCover letter: maximum 250 words.\nFiles must not exceed 2 MB.\nVerify that your signature is included where requested.",
+                rules: [],
+              });
             }}
           >
             Use example instructions
@@ -131,7 +139,7 @@ export default function RequirementsReview({ docs }: { docs: Doc[] }) {
               </p>
             </div>
             <button
-              className="button primary"
+              className="button secondary"
               disabled={!pending}
               onClick={() =>
                 setRules((current) =>
