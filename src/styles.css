@@ -1362,85 +1362,11 @@ select {
     font-size: 11px;
   }
 }
-.originality-panel {
-  margin-top: 28px;
-}
-.originality-input .field {
-  margin-bottom: 18px;
-}
-.field textarea {
-  display: block;
-  width: 100%;
-  resize: vertical;
-  min-height: 135px;
-  margin-top: 9px;
-  border: 1px solid #cbd7ce;
-  border-radius: 6px;
-  padding: 12px;
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.8;
-  color: inherit;
-  background: white;
-}
-.originality-input > .coverage-note {
-  margin: 0 24px 20px;
-}
-.originality-actions {
+.requirements-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin: 0 24px 24px;
-}
-.originality-results {
-  border-top: 1px solid var(--border);
-}
-.originality-result {
-  padding: 24px;
-  border-bottom: 1px solid var(--border);
-}
-.originality-result:last-child {
-  border-bottom: 0;
-}
-.originality-result h3 {
-  font-size: 16px;
-  overflow-wrap: anywhere;
-}
-.originality-result p {
-  font-size: 14px;
-  line-height: 1.9;
-  overflow-wrap: anywhere;
-}
-.originality-result summary {
-  font-size: 14px;
-  color: var(--green);
-  cursor: pointer;
-  padding: 12px 0;
-}
-.comparison-passage {
-  padding: 18px;
-  background: #f6f9f6;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  margin: 12px 0;
-  font-size: 13px;
-}
-.comparison-passage blockquote {
-  border-left: 3px solid #a2c9b1;
-  margin: 8px 0;
-  padding: 8px 13px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.8;
-}
-.writing-review {
-  padding-top: 18px;
-  margin-top: 18px;
-  border-top: 1px solid var(--border);
-}
-.writing-review h4 {
-  margin: 0 0 10px;
-  font-size: 15px;
 }
 .requirements-panel {
   margin-top: 28px;
@@ -1461,7 +1387,7 @@ select {
   line-height: 1.8;
   margin-top: 10px;
 }
-.requirements-input .originality-actions {
+.requirements-input .requirements-actions {
   margin: 16px 0;
 }
 .requirements-input .coverage-note {
@@ -1621,7 +1547,7 @@ select {
   color: var(--muted);
   line-height: 1.8;
 }
-.checklist-bottom .originality-actions {
+.checklist-bottom .requirements-actions {
   margin: 15px 0 0;
 }
 @media (max-width: 700px) {

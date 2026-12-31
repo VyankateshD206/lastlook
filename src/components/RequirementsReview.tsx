@@ -94,7 +94,7 @@ export default function RequirementsReview({ docs }: { docs: Doc[] }) {
             setRules([]);
           }}
         />
-        <div className="originality-actions">
+        <div className="requirements-actions">
           <button
             className="button secondary"
             disabled={!instructions.trim()}
@@ -297,7 +297,7 @@ export default function RequirementsReview({ docs }: { docs: Doc[] }) {
               remain manual items. Review your full brief; up to 30 suggestions
               are shown.
             </p>
-            <div className="originality-actions">
+            <div className="requirements-actions">
               <button className="button secondary" onClick={exportChecklist}>
                 <Download size={16} aria-hidden="true" /> Export checklist
               </button>

@@ -162,50 +162,6 @@ test("review findings meet accessibility checks and requirements remain editable
   ).toBeVisible();
 });
 
-test("local source comparison shows evidence, exports scope, and invalidates when reference changes", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.getByLabel("Choose documents", { exact: true }).setInputFiles({
-    name: "essay.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from(
-      "These eight words form a complete matching sentence today. As an AI language model, this is a demonstration quote.",
-    ),
-  });
-  await page
-    .getByLabel("Reference text", { exact: true })
-    .fill("These eight words form a complete matching sentence today.");
-  await page
-    .getByRole("button", { name: "Compare sources & review writing" })
-    .click();
-  await expect(
-    page.getByText("AI authorship: not determined.", { exact: true }),
-  ).toBeVisible();
-  await page
-    .getByText("matching passage (up to 30 displayed)", { exact: false })
-    .click();
-  await expect(
-    page.getByText(
-      "These eight words form a complete matching sentence today",
-      { exact: true },
-    ),
-  ).toHaveCount(2);
-  const report = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Export comparison", exact: true })
-    .click();
-  expect((await report).suggestedFilename()).toBe(
-    "lastlook-source-comparison.json",
-  );
-  await page
-    .getByLabel("Reference text", { exact: true })
-    .fill("Different reference text");
-  await expect(
-    page.getByRole("button", { name: "Export comparison", exact: true }),
-  ).not.toBeVisible();
-});
-
 test("application instructions become confirmed rules with live word limits and missing attachments", async ({
   page,
 }) => {

@@ -2,7 +2,6 @@ import PdfEvidence from "./components/PdfEvidence";
 import { applyReviewedOcr } from "./lib/ocr-policy";
 import OcrReview from "./components/OcrReview";
 import RequirementsReview from "./components/RequirementsReview";
-import OriginalityReview from "./components/OriginalityReview";
 import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -224,7 +223,6 @@ export default function App() {
         "lastlook-review.txt",
       );
   }
-  const contentVersion = docs.map((d) => d.id).join("|");
   const ocrFile = ocrDoc ? originals.current.get(ocrDoc.id) : undefined;
   return (
     <div className="app-shell">
@@ -788,7 +786,6 @@ export default function App() {
             )}
           </section>
           <RequirementsReview key={reviewNonce} docs={docs} />
-          <OriginalityReview key={contentVersion} docs={docs} />
           <footer className="page-footer">
             <span>
               <ShieldCheck size={15} aria-hidden="true" /> Private by design.
@@ -893,10 +890,8 @@ export default function App() {
                   Expected name presence, labeled contact email mismatches,
                   target organization in cover letters, common template
                   placeholders, exact duplicate files, missing required document
-                  types, and your file-size limit. The separate source
-                  comparison checks exact matching passages against reference
-                  text you paste; it does not search the web or determine
-                  authorship.
+                  types, and your file-size limit. Use the application checklist
+                  to check your files against requirements you review and apply.
                 </p>
                 <h3>Know the limits</h3>
                 <p>
