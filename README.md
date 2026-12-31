@@ -71,3 +71,9 @@ Paste a reference passage in **Source similarity & writing review** to compare i
 Writing review flags explicit phrases such as “As an AI language model” with context. It does not estimate AI authorship, and no absence of signals establishes human authorship. For résumé bullets and short or unconventional writing, authorship inference is especially unreliable. References and results stay in tab memory and reset when documents are changed.
 
 If a local reader fails to load, keep `npm run dev -- --port 5173` running and reload the browser. Vite prebundles the document libraries and PDF.js is loaded with the app rather than through a deferred reader import. Files are not retained after a reload; add them again.
+
+## Application requirements checklist
+
+Paste the actual application brief into the checklist panel. Supported explicit wording suggests required document types and maximum word, PDF page and MB/KB size limits. Review each suggested scope and number, then explicitly confirm it before the rule can run. Unrecognized lines remain manual items. A passed manual item is your confirmation, not an automated verification. Physical page limits are checked only for PDFs; unreadable text remains unchecked. Rules reevaluate when files change and can be exported with their original instructions and status.
+
+`npm run evaluate` runs 20 hand-authored synthetic regression cases and writes `docs/EVALUATION.md`. This is a reproducible baseline, not measured student impact or independent accuracy validation. The GitHub workflow runs unit tests, evaluation, production build and browser/accessibility tests on pushes and pull requests.
