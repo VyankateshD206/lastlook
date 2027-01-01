@@ -751,7 +751,7 @@ export default function App() {
           >
             <div className="results-heading">
               <div>
-                <h2 id="results-title">Pre-flight report</h2>
+                <h2 id="results-title">Results</h2>
                 <p>
                   {findings
                     ? "Check the evidence, make changes, and run a fresh review."
@@ -847,10 +847,7 @@ export default function App() {
                     . Add details above to enable these checks.
                   </p>
                 )}
-                <div
-                  className="report-tiers"
-                  aria-label="Pre-flight check totals"
-                >
+                <div className="report-tiers" aria-label="Result totals">
                   <span>
                     <strong>
                       {
@@ -858,7 +855,7 @@ export default function App() {
                           .length
                       }
                     </strong>{" "}
-                    Blockers
+                    Must fix
                   </span>
                   <span>
                     <strong>
@@ -871,9 +868,9 @@ export default function App() {
                   </span>
                 </div>
                 <p className="coverage-note">
-                  Blockers are detected issues to address, not a submission
-                  eligibility decision. Warnings require context; passed counts
-                  cover only the listed checks.
+                  Must fix items are detected issues to address, not a
+                  submission eligibility decision. Warnings require context;
+                  passed counts cover only the listed checks.
                 </p>
                 <details className="report-coverage">
                   <summary>Passed checks and coverage</summary>
@@ -898,7 +895,7 @@ export default function App() {
                   <div role="group" aria-label="Filter findings">
                     {[
                       ["all", "All findings"],
-                      ["attention", "Blockers"],
+                      ["attention", "Must fix"],
                       ["review", "Warnings"],
                       ["open", "Open"],
                       ["acknowledged", "Acknowledged"],
@@ -960,7 +957,7 @@ export default function App() {
                               {ack.includes(f.id)
                                 ? "Acknowledged"
                                 : f.severity === "attention"
-                                  ? "Blocker"
+                                  ? "Must fix"
                                   : "Warning"}
                             </span>
                           </div>
@@ -1016,7 +1013,7 @@ export default function App() {
                             >
                               {ack.includes(f.id)
                                 ? "Reopen finding"
-                                : "I’ve reviewed this"}
+                                : "Mark as checked"}
                             </button>
                           </div>
                         </div>

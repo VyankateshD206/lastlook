@@ -33,7 +33,7 @@ test("real PDFs: find mistakes, inspect sources, acknowledge, export, invalidate
   await expect(page.getByRole("dialog")).toContainText("[Company Name]");
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page
-    .getByRole("button", { name: "I’ve reviewed this", exact: true })
+    .getByRole("button", { name: "Mark as checked", exact: true })
     .first()
     .click();
   const download = page.waitForEvent("download");

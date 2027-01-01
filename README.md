@@ -22,7 +22,7 @@
 - **Visual evidence:** open the original PDF page, navigate and zoom, and see approximate line highlights when an excerpt has a unique location. DOCX and TXT show extracted text.
 - **Scans:** local English or English + Hindi OCR, selected pages, progress/cancellation, and editable text reviewed alongside the original scan before use. OCR does not rewrite the PDF or invent highlight coordinates for corrected text.
 
-Up to 10 files, 20 MB each; PDFs up to 40 pages; DOCX expansion capped at 50 MB. Reports show passed checks, warnings, blockers and coverage gaps. These are rule outcomes, not an acceptance decision.
+Up to 10 files, 20 MB each; PDFs up to 40 pages; DOCX expansion capped at 50 MB. Reports show passed checks, warnings, “Must fix” items and coverage gaps. These are rule outcomes, not an acceptance decision.
 
 ## Privacy
 
