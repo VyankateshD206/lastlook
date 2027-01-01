@@ -8,7 +8,7 @@
 
 1. Drop PDF, DOCX or TXT files. LastLook detects likely document types from contents, with filenames as a fallback. Check the editable type selectors. Once files are added, the upload area shrinks to an **Add more files** row that also accepts drops.
 2. Enter the target organization. A single unambiguous résumé header can suggest your name and email; review or edit them. Conflicting résumé details remain blank, and your edits take priority.
-3. Use **Review my documents** in the fixed bottom bar. Open a warning to inspect the source text or original PDF. Correct the original, replace the file, and review again.
+3. Use **Review my documents** below setup on desktop, or in the fixed bottom bar on mobile. Open a warning to inspect the source text or original PDF. Correct the original, replace the file, and review again.
 4. Use **Advanced** for student presets, required attachments, file-size limits and an editable application checklist. “Do not include” creates an excluded-attachment check; optional or uncertain instructions stay manual. Separate document limits remain scoped, and suffix wording such as “250 words or fewer” is supported. These are optional starting points, not program requirements or eligibility checks.
 5. Export a text/JSON report or a ZIP containing renamed document copies and a checklist. Acknowledging a finding keeps it in the report; input changes clear stale results.
 

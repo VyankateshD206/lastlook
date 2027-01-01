@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("compact uploads keep adding files and the bottom review bar stays reachable without hiding content", async ({
+test("compact uploads keep adding files; desktop Review stays inline and mobile Review stays pinned", async ({
   page,
 }) => {
   await page.goto("/");
@@ -46,6 +46,33 @@ test("compact uploads keep adding files and the bottom review bar stays reachabl
   await expect(page.locator(".file-row")).toHaveCount(3);
   for (const width of [1280, 1024, 820, 390]) {
     await page.setViewportSize({ width, height: 844 });
+    if (width > 700) {
+      const bar = page.locator(".review-action");
+      expect(await bar.evaluate((el) => getComputedStyle(el).position)).toBe(
+        "static",
+      );
+      await page.evaluate(() => scrollTo(0, 0));
+      const before = await bar.evaluate(
+        (el) => el.getBoundingClientRect().top + scrollY,
+      );
+      const advanced = (await page.locator(".advanced-setup").boundingBox())!;
+      const inline = (await bar.boundingBox())!;
+      const results = (await page.locator(".results").boundingBox())!;
+      expect(inline.y).toBeGreaterThanOrEqual(advanced.y + advanced.height);
+      expect(results.y).toBeGreaterThanOrEqual(inline.y + inline.height);
+      await page.evaluate(() =>
+        scrollTo(0, document.documentElement.scrollHeight),
+      );
+      expect(
+        await bar.evaluate((el) => el.getBoundingClientRect().top + scrollY),
+      ).toBeCloseTo(before, 0);
+      continue;
+    }
+    expect(
+      await page
+        .locator(".review-action")
+        .evaluate((el) => getComputedStyle(el).position),
+    ).toBe("fixed");
     for (const scroll of [0, 0.5, 1]) {
       await page.evaluate(
         (fraction) =>

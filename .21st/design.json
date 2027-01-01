@@ -50,6 +50,10 @@
     {
       "decision": "Collapse the upload box to one Add more files row once files exist, and keep Review in a fixed bottom bar on desktop and mobile.",
       "source": "Explicit user implementation request"
+    },
+    {
+      "decision": "Restore the original inline full-width Review panel on desktop and tablet; keep the pinned bottom bar only at mobile widths of 700px or less. Compact upload rows remain on all screens.",
+      "source": "Explicit user correction"
     }
   ],
   "evidence": [
