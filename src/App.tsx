@@ -452,7 +452,7 @@ export default function App() {
                   <Files size={21} className="muted" aria-hidden="true" />
                 </div>
                 <div
-                  className={`dropzone ${dragging ? "dragging" : ""}`}
+                  className={`dropzone ${docs.length ? "compact" : ""} ${dragging ? "dragging" : ""}`}
                   onDragOver={(e) => {
                     e.preventDefault();
                     setDragging(true);
@@ -464,20 +464,36 @@ export default function App() {
                     void addFiles([...e.dataTransfer.files]);
                   }}
                 >
-                  <div className="upload-mark">
-                    <Upload size={25} aria-hidden="true" />
-                  </div>
-                  <h3>
-                    {busy ? "Reading your documents…" : "Drop your files here"}
-                  </h3>
-                  <p>or choose them from your device</p>
-                  <button
-                    className="button secondary"
-                    onClick={() => fileInput.current?.click()}
-                  >
-                    <Plus size={16} aria-hidden="true" /> Choose files
-                  </button>
-                  <small>PDF, DOCX or TXT · Up to 20 MB each · 10 files</small>
+                  {docs.length ? (
+                    <button
+                      className="add-more-files"
+                      onClick={() => fileInput.current?.click()}
+                    >
+                      <Plus size={18} aria-hidden="true" />
+                      {busy ? "Reading files…" : "Add more files"}
+                    </button>
+                  ) : (
+                    <>
+                      <div className="upload-mark">
+                        <Upload size={25} aria-hidden="true" />
+                      </div>
+                      <h3>
+                        {busy
+                          ? "Reading your documents…"
+                          : "Drop your files here"}
+                      </h3>
+                      <p>or choose them from your device</p>
+                      <button
+                        className="button secondary"
+                        onClick={() => fileInput.current?.click()}
+                      >
+                        <Plus size={16} aria-hidden="true" /> Choose files
+                      </button>
+                      <small>
+                        PDF, DOCX or TXT · Up to 20 MB each · 10 files
+                      </small>
+                    </>
+                  )}
                   <input
                     ref={fileInput}
                     className="sr-only"
@@ -725,22 +741,28 @@ export default function App() {
                 </details>
               </div>
             </details>
-            <div className="review-action">
-              <button
-                className="button primary"
-                disabled={!docs.length || busy}
-                onClick={run}
-              >
-                {busy ? (
-                  <LoaderCircle className="spin" {...iconProps} />
-                ) : (
-                  <SearchCheck {...iconProps} />
-                )}{" "}
-                {busy ? "Processing locally…" : "Review my documents"}
-              </button>
-              <span>
-                <LockKeyhole size={12} aria-hidden="true" /> <OfflineStatus />
-              </span>
+            <div
+              className="review-action"
+              role="group"
+              aria-label="Document review actions"
+            >
+              <div className="review-action-inner">
+                <button
+                  className="button primary"
+                  disabled={!docs.length || busy}
+                  onClick={run}
+                >
+                  {busy ? (
+                    <LoaderCircle className="spin" {...iconProps} />
+                  ) : (
+                    <SearchCheck {...iconProps} />
+                  )}{" "}
+                  {busy ? "Processing locally…" : "Review my documents"}
+                </button>
+                <span className="review-status">
+                  <LockKeyhole size={12} aria-hidden="true" /> <OfflineStatus />
+                </span>
+              </div>
             </div>
           </fieldset>
           <section

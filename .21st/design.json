@@ -46,6 +46,10 @@
     {
       "decision": "Move uploads to the first setup row, keep target details alongside, and collapse presets, required files and checklist under Advanced. Lead with catching the wrong company in a reused letter.",
       "source": "Explicit user implementation request"
+    },
+    {
+      "decision": "Collapse the upload box to one Add more files row once files exist, and keep Review in a fixed bottom bar on desktop and mobile.",
+      "source": "Explicit user implementation request"
     }
   ],
   "evidence": [
